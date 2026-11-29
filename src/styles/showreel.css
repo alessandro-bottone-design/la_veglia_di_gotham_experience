@@ -158,3 +158,13 @@
     max-width: 170px;
   }
 }
+@media (max-width: 540px) and (max-height: 240px) {
+  .ds-statue-static .statue-stage {
+    position: relative;
+    height: auto;
+  }
+  .ds-statue-static .ds-showreel-final {
+    position: relative;
+    min-height: 100dvh;
+  }
+}

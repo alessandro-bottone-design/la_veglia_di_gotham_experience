@@ -1121,6 +1121,7 @@ test("hint, pause and failure use active mission time without added badges", asy
 });
 test("short desktop and zoom equivalent allow tutorial, in-world answers, checkout and static showreel", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 720, height: 450 });
   await start(page);
@@ -1146,7 +1147,26 @@ test("short desktop and zoom equivalent allow tutorial, in-world answers, checko
   await expect(page.getByRole("heading", { name: "La veglia di Gotham" })).toBeInViewport();
   await expect(page.getByText("Statua di Batman in bronzo, scala 1:1")).toBeInViewport();
   await expect(page.getByText("180 × 130 × 135 cm circa (A × L × P), base inclusa")).toBeInViewport();
-  await expect(page.locator("main").getByRole("button", { name: "Ordina la statua" })).toBeInViewport();
+  const main = page.locator("main");
+  const order = main.getByRole("button", { name: "Ordina la statua" });
+  await expect(order).toBeInViewport();
+
+  await page.setViewportSize({ width: 320, height: 180 });
+  const title = main.getByRole("heading", { name: "La veglia di Gotham" });
+  await expect.poll(() => title.evaluate((element) => {
+    const nav = document.querySelector(".ds-navbar")!;
+    return element.getBoundingClientRect().top >= nav.getBoundingClientRect().bottom;
+  })).toBe(true);
+  await main.focus();
+  // macOS WebKit uses Option+Tab to include buttons in keyboard navigation.
+  await page.keyboard.press(
+    browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab",
+  );
+  await expect(order).toBeFocused();
+  await expect(order).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Dati personali" })).toBeFocused();
 });
 test("axe checks official start, tutorial, checkout, confirmation and static showreel", async ({
   page,
