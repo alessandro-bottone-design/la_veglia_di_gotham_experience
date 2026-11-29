@@ -18,6 +18,11 @@ Collega la copia al progetto Vercel esistente del team `abd-esign1`. La build in
 
 ```sh
 vercel link --yes --project la_veglia_di_gotham_experience --scope abd-esign1
+```
+
+Al primo collegamento la CLI può aggiungere una voce a `.gitignore` e creare `.env.local`. Controlla `git diff -- .gitignore`. Se mostra solo una voce generata dal collegamento, ripristina il file con `git restore -- .gitignore`. Git e Vercel escludono `.env.local`. Conferma che `git status --short` sia vuoto prima del deploy.
+
+```sh
 vercel deploy --prod --skip-domain --meta "releaseCommit=$(git rev-parse HEAD)"
 ```
 
