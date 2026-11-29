@@ -45,6 +45,7 @@ const QUALITIES = [
 ] as const;
 
 const FINAL_FADE = [0.93, 0.97] as const;
+const FRAME_START_TIMEOUT = 8000;
 
 function ScrollOverlay({
   progress,
@@ -100,6 +101,12 @@ export default function ShowreelScreen({
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    if (loaded || failed) return;
+    const timeout = setTimeout(() => setFailed(true), FRAME_START_TIMEOUT);
+    return () => clearTimeout(timeout);
+  }, [loaded, failed, retry]);
+
+  useEffect(() => {
     if (reduced || !canvas.current || !container.current || !stage.current)
       return;
 
@@ -109,6 +116,7 @@ export default function ShowreelScreen({
       canvas: canvas.current,
       track: container.current,
       stage: stage.current,
+      retry,
       onProgress: (value) => {
         progress.set(value);
         setFinalReady(value >= FINAL_FADE[1]);
@@ -135,9 +143,7 @@ export default function ShowreelScreen({
           {reduced ? (
             <img
               className="ds-statue-poster"
-              src={
-                frameSource(SHOWREEL_POSTER) + (retry ? "?retry=" + retry : "")
-              }
+              src={frameSource(SHOWREEL_POSTER, retry)}
               alt="Batman accovacciato sul gargoyle"
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}

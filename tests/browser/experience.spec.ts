@@ -946,6 +946,40 @@ test("complete image failure keeps recoverable provisional state", async ({
   await page.getByRole("button", { name: "Riprova", exact: true }).click();
   await expect(page.locator(".statue-loading")).toHaveCount(0);
 });
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`a stalled showreel offers a fresh retry with motion ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.clock.install();
+    let releaseRequests: () => void = () => {};
+    const stalled = new Promise<void>((resolve) => {
+      releaseRequests = resolve;
+    });
+    try {
+      await page.route("**/assets/showreel/*", async (route) => {
+        if (new URL(route.request().url()).searchParams.has("retry")) {
+          await route.continue();
+          return;
+        }
+        await stalled;
+        await route.abort();
+      });
+      const firstRequest = page.waitForRequest((request) =>
+        new URL(request.url()).pathname.startsWith("/assets/showreel/"),
+      );
+      await page.goto("/#statua", { waitUntil: "domcontentloaded" });
+      await firstRequest;
+      await page.clock.fastForward(9000);
+      const retry = page.getByRole("button", { name: "Riprova", exact: true });
+      await expect(retry).toBeVisible({ timeout: 3000 });
+      await retry.click();
+      await expect(page.locator(".statue-loading")).toHaveCount(0);
+    } finally {
+      releaseRequests();
+    }
+  });
+}
 test("WebGL denial freezes mission time and offers the existing recovery path", async ({
   page,
 }) => {

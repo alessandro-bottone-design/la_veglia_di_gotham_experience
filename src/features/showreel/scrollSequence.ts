@@ -12,13 +12,16 @@ const CHAPTERS = [
   { start: 0.91, first: 735, last: SHOWREEL_POSTER },
 ] as const;
 
-export const frameSource = (index: number) =>
-  `/assets/showreel/${String(index).padStart(4, "0")}.webp`;
+export function frameSource(index: number, retry = 0) {
+  const path = `/assets/showreel/${String(index).padStart(4, "0")}.webp`;
+  return retry ? `${path}?retry=${retry}` : path;
+}
 
 export function mountScrollSequence({
   canvas,
   track,
   stage,
+  retry,
   onProgress,
   onReady,
   onUnavailable,
@@ -26,6 +29,7 @@ export function mountScrollSequence({
   canvas: HTMLCanvasElement;
   track: HTMLDivElement;
   stage: HTMLElement;
+  retry: number;
   onProgress: (progress: number) => void;
   onReady: () => void;
   onUnavailable: () => void;
@@ -37,13 +41,12 @@ export function mountScrollSequence({
   }
   const ctx: CanvasRenderingContext2D = context;
   let alive = true,
-    active = 0,
     target = 1,
     targetChapter = 0,
     paintedFrame = 0,
     raf = 0;
   const images = new Map<number, HTMLImageElement>();
-  const pending = new Set<number>();
+  const pending = new Map<number, HTMLImageElement>();
   const errors = new Set<number>();
   let queue: number[] = [];
   function draw(force = false) {
@@ -79,17 +82,15 @@ export function mountScrollSequence({
     return true;
   }
   function pump() {
-    while (alive && active < CONCURRENCY && queue.length) {
+    while (alive && pending.size < CONCURRENCY && queue.length) {
       const index = queue.shift()!;
       if (images.has(index) || pending.has(index) || errors.has(index))
         continue;
-      pending.add(index);
-      active++;
       const image = new Image();
+      pending.set(index, image);
       image.decoding = "async";
       image.onload = () => {
         pending.delete(index);
-        active--;
         if (!alive) return;
         images.set(index, image);
         if (images.size > CACHE_LIMIT) {
@@ -103,14 +104,13 @@ export function mountScrollSequence({
       };
       image.onerror = () => {
         pending.delete(index);
-        active--;
         if (!alive) return;
         errors.add(index);
         pump();
       };
-      image.src = frameSource(index);
+      image.src = frameSource(index, retry);
     }
-    if (active === 0 && !paintedFrame && !draw()) onUnavailable();
+    if (pending.size === 0 && !paintedFrame && !draw()) onUnavailable();
   }
   function request() {
     queue = [];
@@ -169,6 +169,12 @@ export function mountScrollSequence({
     observer.disconnect();
     cancelAnimationFrame(raf);
     queue = [];
+    for (const image of pending.values()) {
+      image.onload = null;
+      image.onerror = null;
+      image.removeAttribute("src");
+    }
+    pending.clear();
     images.clear();
     window.removeEventListener("scroll", scroll);
     window.removeEventListener("resize", resize);
