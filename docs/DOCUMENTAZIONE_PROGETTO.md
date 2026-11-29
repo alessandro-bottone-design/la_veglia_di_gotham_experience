@@ -10,7 +10,7 @@
 | Presentazione | [Figma Slides](https://www.figma.com/slides/lawZFub46cZaRJ38nCZN1q) |
 | Libreria di progetto | [Figma · design_system](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=0-1) |
 | Montaggio | [Figma · montaggio_schermate](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=401-975) |
-| Testi del prototipo | [Copy ufficiale](../LA_VEGLIA_DI_GOTHAM_COPY_SITO.md) · [Mappa del copy](TESTI_SITO.md) |
+| Testi del prototipo | [Copy ufficiale](LA_VEGLIA_DI_GOTHAM_COPY_SITO.md) · [Mappa del copy](TESTI_SITO.md) |
 | Materiali di lavoro | [Spazio di progetto ChatGPT](https://chatgpt.com/g/g-p-6a15bf741ef08191ab845e2047c91493-sitowebbatmanstatueexperience/project) |
 | Prototipo web | [Sito pubblico](https://lavegliadigothamexperience.vercel.app/) · [Repository GitHub](https://github.com/alessandro-bottone-design/la_veglia_di_gotham_experience) |
 
@@ -41,7 +41,7 @@ Le scelte sul comportamento sono ipotesi di design. Il timer e il contatore rend
 | `--yellow` | Azioni primarie, informazioni di avanzamento e feedback positivo. |
 | `--purple` | Reperti del Joker, azioni secondarie e feedback di errore. |
 
-I font sono forniti localmente. Space Grotesk caratterizza titoli, controlli e indicatori. Poppins è usato per testi descrittivi e istruzioni. Gli effetti luminosi riprendono giallo e viola con intensità diverse. Le viste della Batcaverna e lo showreel lasciano la navbar trasparente. [Token del sito](../src/styles/base.css) · [Componenti condivisi](../src/components/ui/DesignSystem.tsx)
+I font sono forniti localmente. Space Grotesk caratterizza titoli, controlli e indicatori ed è visualizzato in maiuscolo. Poppins è usato per testi descrittivi e istruzioni. Gli effetti luminosi riprendono giallo e viola con intensità diverse. Le viste della Batcaverna e lo showreel lasciano la navbar trasparente. [Token del sito](../src/styles/base.css) · [Componenti condivisi](../src/components/ui/DesignSystem.tsx)
 
 Il fronte della carta introduttiva invita all’interazione. Il retro mostra il monologo e il pulsante di accettazione. Nella missione le carte fanno parte della scena e il feedback di risposta è associato all’indizio. Nello showreel le card alternano destra, sinistra e destra, con dissolvenze reversibili e intervalli dedicati alla sola sequenza di immagini. La sequenza resta centrata a schermo intero fino al finale.
 
@@ -57,4 +57,4 @@ La pagina `design_system` contiene le sezioni per fondamenti e componenti. Il mo
 | Statua, ordine e conferma | `showreel-screen`, `checkout-screen`, `thank-you-screen` | `ShowreelScreen`, `CheckoutScreen`, `ThankYouScreen` |
 | Caricamento, touch ed errore | `loading-scren`, `mobile-card-advisor`, `404-error-screen` | `LoadingScreen`, `MobileNotice`, `NotFoundScreen` |
 
-Il checkout è una simulazione locale. Le verifiche Playwright coprono il percorso, i componenti e scenari di accessibilità selezionati con axe. La [guida tecnica](SVILUPPO.md) descrive come eseguire le verifiche e quali parti del sistema riguardano.
+Il checkout è una simulazione locale. Le verifiche Playwright coprono il percorso, i componenti e scenari di accessibilità selezionati con axe. L’audit del Design System conserva le osservazioni del 25 novembre 2026. La [guida tecnica](SVILUPPO.md) descrive come eseguire le verifiche e quali parti del sistema riguardano.

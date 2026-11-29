@@ -1,14 +1,14 @@
 # Guida all’esperienza
 
-[Indice del progetto](../README.md) · [Dossier di progetto](DOCUMENTAZIONE_PROGETTO.md) · [Copy ufficiale](../LA_VEGLIA_DI_GOTHAM_COPY_SITO.md)
+[Indice del progetto](../README.md) · [Dossier di progetto](DOCUMENTAZIONE_PROGETTO.md) · [Copy ufficiale](LA_VEGLIA_DI_GOTHAM_COPY_SITO.md)
 
 ## Accesso e comandi
 
-Apri il sito in un browser desktop con mouse o tastiera. L’esperienza mostra un avviso dedicato su smartphone, tablet e dispositivi rilevati con puntatore primario touch. Una finestra stretta su un desktop può comunque mostrare il sito completo.
+Apri il sito in un browser desktop con mouse o tastiera. Smartphone, tablet e dispositivi con puntatore primario touch ricevono l’avviso **Apri il sito da computer** sopra una vista statica. Su desktop una finestra stretta può comunque mostrare il sito completo.
 
 | Comando | Uso |
 | --- | --- |
-| Mouse | Nella missione, sposta il puntatore verso i bordi per ruotare la visuale. Avvicinati a un indizio per fermarti e selezionarlo. |
+| Mouse | Nella missione, sposta il puntatore verso i bordi per ruotare la visuale. Cerca una carta nella scena e selezionala per aprire l’enigma. |
 | Frecce | Nella missione orientano la camera con il focus sulla scena. Nel checkout **←** torna alla tappa precedente e **→** avanza quando il focus è fuori dai campi. |
 | Tab e Maiusc + Tab | Spostano il focus. Durante la missione puoi raggiungere gli indizi e orientare la camera verso la carta con la tastiera. |
 | Invio o Spazio | Attiva il controllo a fuoco. Nel checkout **Spazio** avanza quando il focus è sul titolo della tappa. |
@@ -16,7 +16,7 @@ Apri il sito in un browser desktop con mouse o tastiera. L’esperienza mostra u
 | Rotella, trackpad o scorrimento da tastiera | Percorrono avanti o indietro lo showreel. |
 | Pulsante audio | Attiva o silenzia musica ed effetti. L’audio può richiedere una prima interazione perché il browser ne consenta la riproduzione. |
 
-Il pulsante Pausa/Riprendi è disponibile nelle tre stanze della missione. I due video di passaggio si possono saltare.
+Il pulsante Pausa/Riprendi è disponibile nelle tre stanze della missione. Nei due passaggi scegli **Vai alla prossima area** per saltare il filmato. Con movimento ridotto i passaggi avanzano direttamente.
 
 ## Dalla carta del Joker alla statua
 
@@ -50,8 +50,8 @@ Da **Ordina la statua** o `/#checkout` si accede ai quattro passaggi dell’ordi
 3. **Metodo di pagamento** propone **PayPal** come prima scelta. Seleziona **Carta di credito o debito** per vedere l’intestatario di esempio, il numero parzialmente mascherato, la scadenza e il CVV mascherati.
 4. In **Riepilogo** verifica il totale di **12.900 €**, con trasporto incluso, e premi **Conferma l’ordine**.
 
-Il browser simula l’elaborazione e conserva l’ordine demo in memoria. La pagina `/#conferma` mostra il numero di esempio `ord-bw-4019`, una statua e la consegna **Da concordare**. Se apri o ricarichi `/#conferma` senza un ordine in memoria, torni allo showreel. **Torna alla home** chiude il percorso.
+Il browser simula l’elaborazione per quattro secondi e conserva l’ordine demo in memoria. I dati di Bruce Wayne e la scelta del metodo di pagamento restano nel prototipo. La pagina `/#conferma` mostra il numero di esempio `ord-bw-4019`, una statua e la consegna **Da concordare**. Se apri o ricarichi `/#conferma` senza un ordine in memoria, torni allo showreel. **Torna alla home** chiude il percorso.
 
 ## Recupero
 
-Se la missione non può inizializzare il rendering 3D, prova **Riprova** o passa alla presentazione della statua dal messaggio di recupero. Se la sequenza dello showreel non è disponibile, puoi ritentare il caricamento o proseguire dalla navbar. Da una pagina inesistente, **Torna alla home** riporta a `/`.
+Se la missione non può inizializzare il rendering 3D, prova **Riprova** o passa alla presentazione della statua dal messaggio di recupero. Se lo showreel non riesce a mostrare la prima immagine, anche nella versione statica, dopo otto secondi di attesa compare **Riprova**. Puoi anche proseguire dalla navbar. Da una pagina inesistente, **Torna alla home** riporta a `/`.
