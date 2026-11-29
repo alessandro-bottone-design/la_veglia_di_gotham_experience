@@ -54,4 +54,4 @@ Il browser simula l’elaborazione per quattro secondi e conserva l’ordine dem
 
 ## Recupero
 
-Se la missione non può inizializzare il rendering 3D, prova **Riprova** o passa alla presentazione della statua dal messaggio di recupero. Se la sequenza dello showreel non è disponibile, puoi ritentare il caricamento o proseguire dalla navbar. Da una pagina inesistente, **Torna alla home** riporta a `/`.
+Se la missione non può inizializzare il rendering 3D, prova **Riprova** o passa alla presentazione della statua dal messaggio di recupero. Se lo showreel non riesce a mostrare la prima immagine, anche nella versione statica, dopo otto secondi di attesa compare **Riprova**. Puoi anche proseguire dalla navbar. Da una pagina inesistente, **Torna alla home** riporta a `/`.
