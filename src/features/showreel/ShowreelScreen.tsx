@@ -7,13 +7,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { Button, LoadingScreen } from "../../components/ui/DesignSystem";
-import {
-  ORDER_LABEL,
-  STATUE_DESCRIPTION,
-  STATUE_DIMENSIONS,
-  STATUE_NAME,
-} from "../../lib/statue";
-
+import StatueReveal from "./StatueReveal";
 import {
   frameSource,
   mountScrollSequence,
@@ -24,22 +18,22 @@ const QUALITIES = [
   [
     "404:3118",
     "right",
-    "Bronzo a cera persa",
-    "La fusione cava a cera persa riprende anche le pieghe più strette del mantello, dove si raccoglie sul petto.",
+    "Presenza leggendaria",
+    "Non un arredamento, una presenza",
     [0.03, 0.07, 0.24, 0.29],
   ],
   [
     "404:3133",
     "left",
-    "La posa sul gargoyle",
-    "Batman è accovacciato, con il busto proteso in avanti e una mano sulla testa del gargoyle.",
+    "Materiali d’élite",
+    "Finitura da pezzo da museo, non da scaffale.",
     [0.34, 0.38, 0.54, 0.59],
   ],
   [
     "404:3140",
     "right",
-    "Patina bruna",
-    "I bordi del guanto riflettono più luce. Nelle rientranze il bronzo resta più scuro.",
+    "Scultura di precisione",
+    "Ogni ombra di Gotham scolpita con precisione.",
     [0.65, 0.69, 0.84, 0.89],
   ],
 ] as const;
@@ -82,8 +76,12 @@ function ScrollOverlay({
 }
 
 export default function ShowreelScreen({
+  isRevealing,
+  onRevealReady,
   onOrder,
 }: {
+  isRevealing: boolean;
+  onRevealReady: () => void;
   onOrder?: () => void;
 }) {
   const reduced = !!useReducedMotion();
@@ -96,56 +94,84 @@ export default function ShowreelScreen({
     value > 0 ? "visible" : "hidden",
   );
   const [finalReady, setFinalReady] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+  const [readyMedia, setReadyMedia] = useState<"sequence" | "poster" | null>(
+    null,
+  );
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [enteredFromVictory] = useState(isRevealing);
+  const [revealEnded, setRevealEnded] = useState(false);
+  const loaded = readyMedia === (reduced ? "poster" : "sequence");
+  const scrollEnabled = !reduced && !isRevealing;
 
   useEffect(() => {
-    if (loaded || failed) return;
+    if (loaded || failed || (isRevealing && !revealEnded)) return;
     const timeout = setTimeout(() => setFailed(true), FRAME_START_TIMEOUT);
     return () => clearTimeout(timeout);
-  }, [loaded, failed, retry]);
+  }, [loaded, failed, isRevealing, revealEnded, retry]);
+
+  useEffect(() => {
+    if (isRevealing && revealEnded && loaded) onRevealReady();
+  }, [isRevealing, revealEnded, loaded, onRevealReady]);
 
   useEffect(() => {
     if (reduced || !canvas.current || !container.current || !stage.current)
       return;
 
-    setLoaded(false);
     setFailed(false);
     return mountScrollSequence({
       canvas: canvas.current,
       track: container.current,
       stage: stage.current,
       retry,
+      requireFirstFrame: enteredFromVictory,
       onProgress: (value) => {
         progress.set(value);
         setFinalReady(value >= FINAL_FADE[1]);
       },
       onReady: () => {
-        setLoaded(true);
+        setReadyMedia("sequence");
         setFailed(false);
       },
       onUnavailable: () => setFailed(true),
     });
-  }, [progress, reduced, retry]);
+  }, [enteredFromVictory, progress, reduced, retry]);
+
+  function retryFrames() {
+    setReadyMedia(null);
+    setFailed(false);
+    setRetry((previous) => previous + 1);
+  }
 
   return (
     <div
       ref={container}
-      className={reduced ? "ds-statue-static" : "statue-scroll"}
+      className={
+        isRevealing
+          ? "ds-reveal-track"
+          : reduced
+            ? "ds-statue-static"
+            : "statue-scroll"
+      }
     >
       <section
         ref={stage}
         className="statue-stage"
         aria-label="Presentazione della statua di Batman"
       >
-        <div className="ds-showreel-media">
+        <div
+          className="ds-showreel-media"
+          aria-hidden={isRevealing || undefined}
+        >
           {reduced ? (
             <img
               className="ds-statue-poster"
               src={frameSource(SHOWREEL_POSTER, retry)}
               alt="Batman accovacciato sul gargoyle"
-              onLoad={() => setLoaded(true)}
+              onLoad={() => {
+                setReadyMedia("poster");
+                setFailed(false);
+              }}
               onError={() => setFailed(true)}
             />
           ) : (
@@ -156,7 +182,8 @@ export default function ShowreelScreen({
             />
           )}
         </div>
-        {!reduced && loaded && (
+        {isRevealing && <StatueReveal onEnd={() => setRevealEnded(true)} />}
+        {scrollEnabled && loaded && (
           <motion.p
             className="ds-showreel-hint"
             style={{ opacity: hintOpacity, visibility: hintVisibility }}
@@ -164,7 +191,7 @@ export default function ShowreelScreen({
             Scorri per vedere la statua ↓
           </motion.p>
         )}
-        {!reduced &&
+        {scrollEnabled &&
           QUALITIES.map(([node, align, title, description, stops]) => (
             <ScrollOverlay
               key={node}
@@ -178,58 +205,68 @@ export default function ShowreelScreen({
                   className="ds-panel ds-primary ds-showreel-card"
                   data-figma-node="241:3517"
                 >
-                  <h2 className="ds-heading-l">{title}</h2>
-                  <p className="ds-body">{description}</p>
+                  <h2 className="ds-heading-l" data-figma-node="241:3502">
+                    {title}
+                  </h2>
+                  <p className="ds-body" data-figma-node="241:3503">
+                    {description}
+                  </p>
                 </div>
               </div>
             </ScrollOverlay>
           ))}
-        <ScrollOverlay
-          progress={progress}
-          stops={FINAL_FADE}
-          className="ds-showreel-final"
-          node="404:3125"
-          staticView={reduced}
-        >
-          <h1 className="ds-display ds-glow-text">{STATUE_NAME}</h1>
-          <div className="ds-showreel-facts">
-            <p>{STATUE_DESCRIPTION}</p>
-            <p>{STATUE_DIMENSIONS}</p>
-          </div>
-          <Button
-            onClick={onOrder}
-            disabled={!reduced && (!loaded || !finalReady)}
+        {!isRevealing && (
+          <ScrollOverlay
+            progress={progress}
+            stops={FINAL_FADE}
+            className="ds-showreel-final"
+            node="404:3125"
+            staticView={reduced}
           >
-            {ORDER_LABEL}
-          </Button>
-          {reduced && (
-            <ul className="sr-only">
-              {QUALITIES.map(([id, , title, description]) => (
-                <li key={id}>
-                  {title}. {description}
-                </li>
-              ))}
-            </ul>
-          )}
-        </ScrollOverlay>
+            <h1 className="ds-display ds-glow-text" data-figma-node="241:3501">
+              L’eredità è tua
+            </h1>
+            <Button
+              onClick={onOrder}
+              disabled={!loaded || (!reduced && !finalReady)}
+            >
+              Preordina il cavaliere
+            </Button>
+            {reduced && (
+              <ul className="sr-only">
+                {QUALITIES.map(([id, , title, description]) => (
+                  <li key={id}>
+                    {title}. {description}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ScrollOverlay>
+        )}
         {!loaded &&
+          (!isRevealing || revealEnded) &&
           (failed ? (
-            <div className="statue-loading" role="status">
-              <p>Il browser non riesce a caricare le immagini della statua.</p>
-              <button
-                onClick={() => {
-                  setFailed(false);
-                  setRetry((r) => r + 1);
-                }}
-              >
-                Riprova
-              </button>
+            <div
+              className={isRevealing ? "ds-reveal-action" : "statue-loading"}
+            >
+              <p className={isRevealing ? "ds-body" : undefined} role="status">
+                Il browser non riesce a caricare le immagini della statua.
+              </p>
+              {isRevealing ? (
+                <Button onClick={retryFrames}>Riprova</Button>
+              ) : (
+                <button type="button" onClick={retryFrames}>
+                  Riprova
+                </button>
+              )}
             </div>
           ) : (
-            <LoadingScreen
-              className="statue-loading"
-              srLabel="Caricamento delle immagini della statua…"
-            />
+            !isRevealing && (
+              <LoadingScreen
+                className="statue-loading"
+                srLabel="Caricamento delle immagini della statua…"
+              />
+            )
           ))}
       </section>
     </div>

@@ -26,14 +26,33 @@
   pointer-events: none;
 }
 .statue-stage canvas,
-.ds-statue-poster {
+.ds-statue-poster,
+.ds-reveal-video {
   display: block;
   width: 100%;
   height: 100%;
 }
-.ds-statue-poster {
+.ds-statue-poster,
+.ds-reveal-video {
   object-fit: cover;
   object-position: center;
+}
+.ds-reveal-video {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ds-reveal-action {
+  position: absolute;
+  inset: auto var(--reel-gutter) clamp(20px, 5svh, 48px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.ds-reveal-action .ds-body {
+  padding: 8px 16px;
+  background: var(--black);
 }
 .ds-showreel-hint {
   position: absolute;
@@ -70,7 +89,7 @@
 }
 .ds-showreel-card {
   display: grid;
-  gap: 20px;
+  gap: clamp(20px, 3.125vw, 60px);
   padding: clamp(16px, 2.8vw, 40px);
   text-align: start;
 }
@@ -99,23 +118,13 @@
 .ds-showreel-final {
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(8px, 2svh, 16px);
+  gap: clamp(8px, 2svh, 20px);
   text-align: center;
   padding-bottom: clamp(20px, 5svh, 48px);
 }
-.ds-showreel-facts {
-  color: var(--white);
-  font-size: clamp(14px, 1.3vw, 18px);
-  line-height: 1.45;
-  text-wrap: balance;
-  text-shadow: 0 1px 5px var(--black), 0 0 12px var(--black);
-}
-.ds-showreel-facts p {
-  margin: 0;
-}
 .ds-showreel-final .ds-display {
-  font-size: clamp(30px, 4vw, 62px);
-  line-height: 1.05;
+  font-size: clamp(30px, 4.9vw, 80px);
+  line-height: 1.1;
 }
 .ds-showreel-final .ds-button {
   min-width: 246px;

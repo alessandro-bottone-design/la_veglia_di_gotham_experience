@@ -173,7 +173,7 @@
 }
 .ds-card-art-top,
 .ds-card-art-bottom {
-  height: 80px;
+  height: var(--card-art-cap, 80px);
   flex: none;
 }
 .ds-card-art-top {
@@ -219,6 +219,13 @@
   width: 243px;
   flex: none;
 }
+.ds-card-answers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 15px;
+}
 .ds-question {
   white-space: pre-line;
   padding: 2px 5px;
@@ -258,7 +265,7 @@
 .ds-answer[data-state="success"] {
   background: var(--yellow);
   outline-color: var(--black);
-  filter: var(--glare);
+  filter: var(--glare-yellow);
 }
 .ds-answer[data-state="disabled"] {
   opacity: 0.4;
@@ -269,22 +276,15 @@
 }
 .ds-answer-label {
   min-height: 28px;
+  width: 146px;
   padding: 10px;
   text-align: center;
 }
 .ds-answer-success {
   --tone: var(--yellow);
-  filter: var(--glare);
-  text-shadow:
-    0 2px 8px #ffd70099,
-    0 8px 32px #ffd7004d,
-    0 16px 64px #ffd70026;
+  filter: var(--glare-yellow);
 }
 .ds-answer-error {
   --tone: var(--purple);
   filter: var(--glare-purple);
-  text-shadow:
-    0 2px 8px #a64dff99,
-    0 8px 32px #a64dff4d,
-    0 16px 64px #a64dff26;
 }

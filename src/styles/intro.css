@@ -2,6 +2,7 @@
   min-height: calc(100svh - var(--nav-height));
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   padding: 40px 110px;
 }
 .ds-start-cover {
@@ -12,6 +13,11 @@
   object-fit: cover;
   object-position: 75% center;
   pointer-events: none;
+}
+@media (max-aspect-ratio: 6/5) {
+  .ds-start-cover {
+    object-position: 58% center;
+  }
 }
 .ds-start-stack {
   position: relative;
@@ -76,6 +82,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 15px;
+  filter: var(--glare-purple);
 }
 .ds-story-card-front img {
   position: absolute;
@@ -84,10 +91,6 @@
   width: 100%;
   height: 100.04%;
   max-width: none;
-}
-.ds-story-card-front:hover > span,
-.ds-story-card-front:focus-visible > span {
-  filter: var(--glare-purple);
 }
 .ds-story-card-front:focus-visible > span {
   outline: 2px solid var(--purple);
@@ -112,18 +115,11 @@
   transform: rotateY(0deg);
   visibility: visible;
 }
-.ds-story-card-back-art {
-  position: absolute;
-  inset: 2.5px 0;
+.ds-story-card .ds-story-card-back-art {
+  --card-art-cap: 16.39%;
+  inset: 0.5071% 0;
+  padding: 0;
   filter: var(--glare-purple);
-  pointer-events: none;
-}
-.ds-story-card-back-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 15px;
 }
 .ds-story-card-content {
   position: relative;
@@ -135,7 +131,7 @@
   width: 100%;
 }
 .ds-story-card-body {
-  padding: 2px 5px;
+  padding: clamp(10px, 2vw, 20px);
   width: 100%;
   max-width: 100%;
   display: flex;
@@ -178,11 +174,6 @@
   padding: 20px 10px;
   gap: 20px;
 }
-.ds-tutorial-intro .ds-body,
-.ds-tutorial-copy .ds-body {
-  font-size: 16px;
-  line-height: 24px;
-}
 .ds-tutorial-card {
   width: 392px;
   max-width: 100%;
@@ -190,14 +181,23 @@
   padding: 20px;
   gap: 20px;
 }
-.ds-tutorial-copy {
+.ds-tutorial-copy h2 {
+  padding: 20px 10px;
+}
+.ds-tutorial-intro .ds-body-small,
+.ds-tutorial-copy .ds-body-small {
   padding: 10px;
 }
 .ds-tutorial-intro h1 {
   text-wrap: balance;
 }
-.ds-tutorial-copy .ds-body {
+.ds-tutorial-copy .ds-body-small {
   white-space: pre-line;
+}
+@media (max-height: 650px) {
+  .ds-tutorial-copy h2 {
+    padding-block: 10px;
+  }
 }
 .ds-tutorial-actions {
   display: flex;

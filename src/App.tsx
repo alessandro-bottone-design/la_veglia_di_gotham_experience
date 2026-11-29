@@ -64,7 +64,8 @@ function Experience() {
   );
   const { phase, status, run } = state;
   const failed = status === "failed";
-  const viewPhase = failed ? "loss" : phase;
+  const isRevealing = phase === "statue-intro";
+  const viewPhase = failed ? "loss" : isRevealing ? "showreel" : phase;
   const previousView = useRef(viewPhase);
   const [paused, setPaused] = useState(false),
     [muted, setMuted] = useState(false);
@@ -109,17 +110,18 @@ function Experience() {
     BatcavernAudio.setPaused(paused);
   }, [paused]);
   useEffect(() => () => BatcavernAudio.stop(), []);
-  const navigate = useCallback((target: "start" | "showreel" | "checkout") => {
-    const hash =
-      target === "showreel"
-        ? "#statua"
-        : target === "checkout"
-          ? "#checkout"
-          : "";
-    if (location.hash !== hash)
-      history.pushState(null, "", location.pathname + location.search + hash);
-    dispatch({ type: "navigate", phase: target });
-  }, []);
+  const navigate = useCallback(
+    (target: "start" | "showreel" | "statue-intro" | "checkout") => {
+      const hash =
+        target === "start" ? "" : target === "checkout" ? "#checkout" : "#statua";
+      if (location.hash !== hash)
+        history.pushState(null, "", location.pathname + location.search + hash);
+      if (target === "statue-intro") dispatch({ type: "start-statue-intro" });
+      else dispatch({ type: "navigate", phase: target });
+    },
+    [],
+  );
+  const finishReveal = useCallback(() => dispatch({ type: "finish-statue-intro" }), []);
   useEffect(() => {
     const change = () => {
       const target = phaseFromHash(location.hash);
@@ -163,7 +165,7 @@ function Experience() {
   }, [canPause]);
   const showBackdrop =
     failed ||
-    (!playing && !transition && phase !== "showreel" && phase !== "start");
+    (!playing && !transition && viewPhase !== "showreel" && phase !== "start");
   const goStatue = () => navigate("showreel");
   const goCheckout = () => navigate("checkout");
   let navPhase: NavPhase;
@@ -176,7 +178,7 @@ function Experience() {
     transition
   )
     navPhase = "gamification";
-  else navPhase = phase;
+  else navPhase = isRevealing ? "showreel" : phase;
   return (
     <div
       className="experience-shell"
@@ -197,6 +199,7 @@ function Experience() {
       </a>
       <Navbar
         phase={navPhase}
+        onHome={() => navigate("start")}
         isMuted={muted}
         onToggleMute={() => {
           const next = !muted;
@@ -250,7 +253,10 @@ function Experience() {
                   scene={scene}
                   onProgress={(count) => {
                     dispatch({ type: "progress", count });
-                    if (count === 5) time.finish();
+                    if (count === 5) {
+                      BatcavernAudio.stopLaughs();
+                      time.finish();
+                    }
                   }}
                   baseCompleted={
                     scene === "batcomputer" ? 0 : scene === "armeria" ? 2 : 3
@@ -289,10 +295,16 @@ function Experience() {
               <MissionResultScreen
                 won
                 seconds={state.time}
-                onContinue={goStatue}
+                onContinue={() => navigate("statue-intro")}
               />
             )}
-            {phase === "showreel" && <ShowreelScreen onOrder={goCheckout} />}
+            {viewPhase === "showreel" && (
+              <ShowreelScreen
+                isRevealing={isRevealing}
+                onRevealReady={finishReveal}
+                onOrder={goCheckout}
+              />
+            )}
             {phase === "checkout" && (
               <CheckoutScreen
                 onSuccess={(quantity, total) => {
@@ -309,7 +321,7 @@ function Experience() {
             )}
             {status === "active" && (
               <JokerAudio
-                isActive={playing}
+                isActive={playing && state.completed < 5}
                 isMuted={muted}
                 isPaused={paused}
               />

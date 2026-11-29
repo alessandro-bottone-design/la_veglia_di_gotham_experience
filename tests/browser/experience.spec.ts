@@ -73,8 +73,12 @@ function observeCheckoutRequests(page: Page) {
   page.on("request", (request) => requests.push(request));
   return requests;
 }
-async function expectLocalCheckout(page: Page, requests: Request[]) {
-  const sampleValues = ["Bruce Wayne", "bruce.wayne@", "4242"];
+async function expectLocalCheckout(
+  page: Page,
+  requests: Request[],
+  typedValues: readonly string[] = [],
+) {
+  const sampleValues = ["Bruce Wayne", "bruce.wayne@", "4242", ...typedValues];
   const outgoingData = requests
     .filter((request) => {
       const url = new URL(request.url());
@@ -116,10 +120,29 @@ async function readMissionTime(page: Page) {
   const [minutes, seconds] = value.split(".").map(Number);
   return minutes * 60 + seconds;
 }
+async function holdShowreelFrame(page: Page, filename: string) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**/assets/showreel/${filename}`, async (route) => {
+    await held;
+    await route.continue();
+  });
+  return release;
+}
+async function expectRevealLocked(page: Page) {
+  await expect(page.locator(".statue-scroll")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", {
+      name: /salta il reveal|ordina la statua|preordina il cavaliere/i,
+    }),
+  ).toHaveCount(0);
+}
 test("start shows the full viewport cover with the existing title and CTA", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.setViewportSize({ width: 1920, height: 1060 });
   const media: string[] = [];
   page.on("request", (r) => {
     if (/\.(mp4|wav)(\?|$)/.test(r.url())) media.push(r.url());
@@ -129,6 +152,7 @@ test("start shows the full viewport cover with the existing title and CTA", asyn
     page.getByRole("heading", { name: "La Veglia di Gotham" }),
   ).toBeVisible();
   await expect(page.locator("nav").getByRole("button")).toHaveCount(1);
+  await expect(page.locator("nav")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(
     page.getByRole("button", { name: "Entra nella Batcaverna" }),
   ).toBeInViewport();
@@ -172,22 +196,36 @@ test("start shows the full viewport cover with the existing title and CTA", asyn
   const cover = page.locator("img.ds-start-cover");
   await expect(cover).toHaveAttribute(
     "src",
-    "/assets/textures/img_copertina_presentazione.jpg",
+    "/assets/textures/key-visual-viola.jpg",
   );
-  await expect(cover).toHaveJSProperty("naturalWidth", 1920);
-  await expect(cover).toHaveJSProperty("naturalHeight", 1080);
+  await expect(cover).toHaveJSProperty("naturalWidth", 2560);
+  await expect(cover).toHaveJSProperty("naturalHeight", 1433);
   await expect(cover).toHaveCSS("object-fit", "cover");
+  await expect(cover).toHaveCSS("object-position", "75% 50%");
   expect(await cover.boundingBox()).toEqual({
-    x: 0, y: 0, width: 1920, height: 1080,
+    x: 0, y: 0, width: 1920, height: 1060,
   });
+  const stack = page.locator(".ds-start-stack");
+  const title = page.locator(".ds-start-title");
+  const action = page.getByRole("button", { name: "Entra nella Batcaverna" });
+  await expect(stack).toHaveCSS("gap", "110px");
+  await expect(title).toHaveCSS("padding", "20px");
+  expect((await stack.boundingBox())!.x).toBeGreaterThan(960);
+  expect((await title.boundingBox())!.x).toBe((await action.boundingBox())!.x);
+  await page.mouse.move(1910, 1050);
+  await page.screenshot({ path: test.info().outputPath("start.png") });
   await page.setViewportSize({ width: 1280, height: 960 });
   expect(await cover.boundingBox()).toEqual({
     x: 0, y: 0, width: 1280, height: 960,
   });
   await expect(cover).toHaveCSS("object-fit", "cover");
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.mouse.move(1910, 1070);
-  await page.screenshot({ path: test.info().outputPath("start.png") });
+  await page.setViewportSize({ width: 820, height: 700 });
+  await expect(cover).toHaveCSS("object-position", "58% 50%");
+  await expect(stack).toHaveCSS("gap", "42px");
+  expect((await stack.boundingBox())!.x).toBeGreaterThan(410);
+  await expect(action).toBeInViewport();
+  await page.mouse.move(810, 690);
+  await page.screenshot({ path: test.info().outputPath("start-narrow.png") });
 });
 test("storytelling flips the Joker relic card, hides the guide subtitle and advances to tutorial", async ({
   page,
@@ -349,10 +387,37 @@ test("keyboard mission inspects cards, supports wrong answers and escape, then w
     page.getByText(/SPEEDRUN|Premio demo|Bonus esplorazione/),
   ).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("win.png") });
-  await page.getByRole("button", { name: "Scopri la statua" }).click();
-  await expect(
-    page.getByRole("heading", { name: "La veglia di Gotham" }),
-  ).toBeVisible();
+  const releasePoster = await holdShowreelFrame(page, "1000.webp");
+  const reveal = page.locator(".ds-reveal-video");
+  try {
+    await page.getByRole("button", { name: "Scopri la statua" }).click();
+    await expect(page).toHaveURL(/#statua$/);
+    await expect(reveal).toBeVisible();
+    await expect
+      .poll(() => reveal.evaluate((video: HTMLVideoElement) => ({
+        duration: video.duration,
+        muted: video.muted,
+        inline: video.hasAttribute("playsinline"),
+        controls: video.controls,
+        playing: !video.paused && video.currentTime > 0,
+      })))
+      .toEqual({ duration: 8, muted: true, inline: true, controls: false, playing: true });
+    await expectRevealLocked(page);
+    await expect.poll(() => reveal.evaluate((video: HTMLVideoElement) => video.ended), {
+      timeout: 20000,
+    }).toBe(true);
+    await expectRevealLocked(page);
+    await expect(reveal).toBeVisible();
+  } finally {
+    releasePoster();
+  }
+  await expect(reveal).toHaveCount(0);
+  await expect(page.locator(".ds-statue-poster")).toHaveAttribute(
+    "src",
+    "/assets/showreel/1000.webp",
+  );
+  await expect(page.locator(".statue-stage canvas")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "L’eredità è tua" })).toBeVisible();
   await expect(backdrop(page)).toHaveCount(0);
   await page
     .locator("nav")
@@ -591,7 +656,10 @@ test("mouse mission discovers hidden cards and collects them through the HUD", a
   expect(await counts.jsonValue()).toEqual(["1", "2", "3", "4", "5"]);
   await counts.dispose();
 });
-test("checkout shows Bruce Wayne’s read-only details and the transport-inclusive total", async ({ page }) => {
+test("checkout keeps optional edits across steps and payment methods", async ({
+  page,
+}) => {
+  const requests = observeCheckoutRequests(page);
   await page.setViewportSize({ width: 1920, height: 1060 });
   await page.goto("/#checkout");
   await expect(page.getByRole("heading", { name: "Ordine", exact: true })).toBeVisible();
@@ -599,60 +667,88 @@ test("checkout shows Bruce Wayne’s read-only details and the transport-inclusi
     page.getByRole("button", { name: "Metti in pausa esperienza" }),
   ).toHaveCount(0);
   await expect(page.getByText(/simulazion|dimostrativ/i)).toHaveCount(0);
+  await expect(
+    page.getByText(/Usa le frecce per cambiare tappa/i),
+  ).toHaveCount(0);
   await expect(backdrop(page).locator("video")).toHaveAttribute("src", BATCOMPUTER_VIDEO);
   const next = page.getByRole("button", { name: "Tappa successiva" });
   const back = page.getByRole("button", { name: "Tappa precedente" });
-  const readOnlyFields = page.locator("input[readonly]");
-  await expect(readOnlyFields).toHaveCount(5);
-  await expect(page.locator("[name=fullName]")).toHaveValue("Bruce Wayne");
-  const email = page.locator("[name=email]");
-  await expect(email).not.toBeEditable();
-  const addressEmail = "bruce.wayne@example.com";
-  await expect(email).toHaveValue(addressEmail);
-  await expect(page.getByRole("textbox", { name: "Password" })).toHaveValue(
-    "••••••••",
-  );
+  const fields = page.locator("input[placeholder]");
+  const fullName = page.getByLabel("Nome e cognome");
+  const password = page.getByLabel("Password");
+  const shippingAddress = page.getByLabel("Indirizzo");
+  const demoName = "Ada Demo Gotham";
+  const demoPassword = "gotham-test-password";
+  const demoAddress = "Via Test Gotham 42";
+  const demoCard = "0000 0000 0000 9999";
+  await expect(fields).toHaveCount(5);
+  await expect(fullName).toHaveAttribute("placeholder", "Bruce Wayne");
+  await expect(fullName).toHaveValue("");
+  await expect(fullName).toBeEditable();
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(password).toHaveAttribute("placeholder", "••••••••");
+  await expect(password).toHaveValue("");
+  await fullName.pressSequentially(demoName);
+  await fullName.press("ArrowRight");
+  await expect(fullName).toHaveValue(demoName);
+  await expect(fullName).toBeFocused();
+  await password.fill(demoPassword);
   await next.click();
   await expect(page.getByRole("heading", { name: "Dati di spedizione" })).toBeFocused();
-  await expect(readOnlyFields).toHaveCount(5);
-  await expect(page.getByRole("textbox", { name: "Indirizzo" })).toHaveValue(
-    "Villa Wayne, 1",
-  );
+  await expect(fields).toHaveCount(5);
+  await expect(shippingAddress).toHaveAttribute("placeholder", "Villa Wayne, 1");
+  await shippingAddress.fill(demoAddress);
   await back.click();
-  await expect(email).toHaveValue(addressEmail);
+  await expect(fullName).toHaveValue(demoName);
+  await expect(password).toHaveValue(demoPassword);
   await next.click();
+  await expect(shippingAddress).toHaveValue(demoAddress);
   await next.click();
 
   const card = page.getByRole("radio", { name: "Carta di credito o debito" });
   const paypal = page.getByRole("radio", { name: "PayPal", exact: true });
   await expect(paypal).toBeChecked();
-  await expect(readOnlyFields).toHaveCount(0);
+  await expect(fields).toHaveCount(0);
   await paypal.focus();
   await page.keyboard.press("ArrowRight");
   await expect(card).toBeChecked();
   await expect(card).toBeFocused();
-  await expect(readOnlyFields).toHaveCount(4);
-  await expect(page.getByRole("textbox", { name: "Numero carta" })).toHaveValue(
+  await expect(fields).toHaveCount(4);
+  const cardNumber = page.getByLabel("Numero carta");
+  await expect(cardNumber).toHaveAttribute(
+    "placeholder",
     "•••• •••• •••• 4242",
   );
+  await expect(page.getByLabel("CVV")).toHaveAttribute("type", "password");
+  await cardNumber.fill(demoCard);
   const cardFields = page.locator(".ds-card-fields");
   await expect(cardFields).toHaveCSS("grid-template-columns", "351.5px 351.5px");
   await expect(next).toBeInViewport();
   await page.setViewportSize({ width: 520, height: 740 });
   await expect(cardFields).toHaveCSS("grid-template-columns", /^\d+(?:[.]\d+)?px$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(520);
-  await page.keyboard.press("ArrowLeft");
+  await card.press("ArrowLeft");
   await expect(paypal).toBeChecked();
-  await expect(page.locator("[name=cardNumber]")).toHaveCount(0);
+  await expect(cardNumber).toHaveCount(0);
+  await paypal.press("ArrowRight");
+  await expect(cardNumber).toHaveValue(demoCard);
   await next.click();
   await expect(page.getByText("La veglia di Gotham", { exact: true })).toBeVisible();
   await expect(page.locator(".ds-order-summary").getByText("Incluso", { exact: true })).toBeVisible();
   await expect(
     page.locator(".ds-order-summary").getByText("12.900 €", { exact: true }),
   ).toHaveCount(2);
+  await page.getByRole("button", { name: "Conferma l’ordine", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Ordine confermato" })).toBeVisible();
+  await expectLocalCheckout(page, requests, [
+    demoName,
+    demoPassword,
+    demoAddress,
+    demoCard,
+  ]);
 });
 for (const interaction of ["mouse", "keyboard"]) {
-  test(`pre-filled checkout reaches the local confirmation by ${interaction}`, async ({
+  test(`empty checkout reaches the local confirmation by ${interaction}`, async ({
     page,
   }) => {
     const requests = observeCheckoutRequests(page);
@@ -668,6 +764,7 @@ for (const interaction of ["mouse", "keyboard"]) {
       else await page.keyboard.press(key);
     };
     await expect(heading("Dati personali")).toBeFocused();
+    await expect(page.getByLabel("Nome e cognome")).toHaveValue("");
     await advance("Space");
     await expect(heading("Dati di spedizione")).toBeFocused();
     if (interaction === "mouse") await back.click();
@@ -760,6 +857,10 @@ test("phones and touch tablets load only the static perspective background", asy
   for (const device of [
     {
       userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+      viewport: { width: 320, height: 568 },
+    },
+    {
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
       viewport: { width: 390, height: 844 },
     },
     {
@@ -788,6 +889,9 @@ test("phones and touch tablets load only the static perspective background", asy
     await expect(
       page.getByRole("heading", { name: "Apri il sito da computer" }),
     ).toBeVisible();
+    await expect(page.locator(".ds-mobile-card")).toHaveCSS("z-index", "1");
+    await expect(page.locator(".ds-mobile-card h1")).toHaveCSS("padding", "20px");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(device.viewport.width);
     await expect(page.locator("button,nav,canvas,audio,video")).toHaveCount(0);
     await expect(page.locator(".ds-logos img")).toHaveCount(3);
     await expect(backdrop(page)).toHaveCSS(
@@ -803,15 +907,27 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
 }) => {
   let inFlight = 0,
     max = 0;
+  const frames = new Set<number>();
+  const videoRequests: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/assets/videos/reveal-showreel")) {
+      videoRequests.push(path);
+    }
+  });
   await page.route("**/assets/showreel/*.webp", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const frame = Number.parseInt(path.split("/").at(-1)!, 10);
+    frames.add(frame);
     inFlight++;
     max = Math.max(max, inFlight);
     await new Promise((r) => setTimeout(r, 60));
-    if (route.request().url().endsWith("/0001.webp")) await route.abort();
+    if (frame === 201) await route.abort();
     else await route.continue();
     inFlight--;
   });
   await page.goto("/#statua");
+  await expect(page.locator(".ds-reveal-video")).toHaveCount(0);
   await expect(page.locator("canvas")).toBeVisible();
   await expect
     .poll(() =>
@@ -855,10 +971,10 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   };
   const canvas = page.locator(".statue-stage canvas");
   const firstCard = page.locator(".ds-showreel-overlay").filter({
-    hasText: "Bronzo a cera persa",
+    hasText: "Presenza leggendaria",
   });
   const finalButton = page.locator("main").getByRole("button", {
-    name: "Ordina la statua",
+    name: "Preordina il cavaliere",
   });
   const contentViewport = () =>
     page.evaluate(() => ({
@@ -879,7 +995,10 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   await expect.poll(firstOpacity).toBeCloseTo(0.5, 1);
   await scrollToProgress(0.12);
   await expect(firstCard).toHaveCSS("opacity", "1");
-  await expect(page.getByRole("heading", { name: "Bronzo a cera persa" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Presenza leggendaria" })).toBeVisible();
+  await expect(
+    page.getByText("Non un arredamento, una presenza", { exact: true }),
+  ).toBeVisible();
   await expectFixedTilt();
   await expect(page.locator(".ds-showreel-right:visible .ds-showreel-card")).toHaveCount(1);
   await scrollToProgress(0.265);
@@ -892,7 +1011,10 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   await expect(firstCard).toHaveCSS("opacity", "1");
 
   await scrollToProgress(0.4);
-  await expect(page.getByRole("heading", { name: "La posa sul gargoyle" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Materiali d’élite" })).toBeVisible();
+  await expect(
+    page.getByText("Finitura da pezzo da museo, non da scaffale.", { exact: true }),
+  ).toBeVisible();
   await expectFixedTilt();
   await expect(page.locator(".ds-showreel-left:visible .ds-showreel-card")).toHaveCount(1);
   await expectVideoToFillViewport();
@@ -901,7 +1023,10 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   await scrollToProgress(0.62);
   await expect(overlays).toHaveCount(0);
   await scrollToProgress(0.72);
-  await expect(page.getByRole("heading", { name: "Patina bruna" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scultura di precisione" })).toBeVisible();
+  await expect(
+    page.getByText("Ogni ombra di Gotham scolpita con precisione.", { exact: true }),
+  ).toBeVisible();
   await expectFixedTilt();
   await expectVideoToFillViewport();
   const narrowCard = await page
@@ -914,6 +1039,8 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   );
   expect(narrowCard!.y).toBeGreaterThan(narrowViewport.height / 2);
 
+  await scrollToProgress(0.86);
+  await expect.poll(() => frames.has(888)).toBe(true);
   await scrollToProgress(0.91);
   await expect(overlays).toHaveCount(0);
   await scrollToProgress(0.95);
@@ -923,9 +1050,14 @@ test("showreel paints without scrolling, bounds requests and recovers after miss
   await expect(firstCard).toHaveCSS("opacity", "1");
   await scrollToProgress(1);
   await expect(finalButton).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "La veglia di Gotham" })).toBeInViewport();
-  await expect(page.getByText("Statua di Batman in bronzo, scala 1:1")).toBeInViewport();
-  await expect(page.getByText("180 × 130 × 135 cm circa (A × L × P), base inclusa")).toBeInViewport();
+  await expect.poll(() => frames.has(1000)).toBe(true);
+  expect(frames.has(201)).toBe(true);
+  expect([...frames].every((frame) => frame >= 201 && frame <= 1000)).toBe(true);
+  expect(videoRequests).toEqual([]);
+  await expect(page.getByRole("heading", { name: "L’eredità è tua" })).toBeInViewport();
+  await expect(
+    page.getByText(/Statua di Batman in bronzo|180 × 130 × 135/),
+  ).toHaveCount(0);
   await expectVideoToFillViewport();
   await expect(page.locator("footer,.gallery-options")).toHaveCount(0);
   await finalButton.focus();
@@ -970,6 +1102,9 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       );
       await page.goto("/#statua", { waitUntil: "domcontentloaded" });
       await firstRequest;
+      const bat = page.locator(".ds-loading-bat");
+      await expect(bat).toBeVisible();
+      await expect(bat).toHaveCSS("filter", /2px 5px.*8px 20px.*16px 40px/);
       await page.clock.fastForward(9000);
       const retry = page.getByRole("button", { name: "Riprova", exact: true });
       await expect(retry).toBeVisible({ timeout: 3000 });
@@ -1012,11 +1147,40 @@ test("WebGL denial freezes mission time and offers the existing recovery path", 
     .click();
   await expect(page).toHaveURL(/#statua$/);
 });
-test("failed videos fall back to images and transitions can continue", async ({
+test("mission videos recover and the reveal holds until the opening frame is painted", async ({
   page,
 }) => {
   test.setTimeout(180000);
   await page.route("**/*.mp4", (r) => r.abort());
+  await page.route(/\/assets\/videos\/reveal-showreel\.(?:mp4|webm)(?:\?|$)/, (route) =>
+    new URL(route.request().url()).searchParams.has("retry")
+      ? route.continue()
+      : route.abort(),
+  );
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      if (
+        this.matches(".ds-reveal-video") &&
+        this.querySelector("source[src*='?retry=']") &&
+        !document.documentElement.hasAttribute("data-test-reveal-play")
+      ) {
+        return Promise.reject(new DOMException("Autoplay blocked", "NotAllowedError"));
+      }
+      return play.call(this);
+    };
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      this: CanvasRenderingContext2D,
+      ...args: Parameters<typeof drawImage>
+    ) {
+      drawImage.apply(this, args);
+      const [image] = args;
+      if (image instanceof HTMLImageElement && this.canvas.closest(".statue-stage")) {
+        this.canvas.dataset.testDrawnFrame = new URL(image.src).pathname;
+      }
+    } as typeof drawImage;
+  });
   await start(page, false);
   for (let id = 1; id <= 5; id++) {
     await answer(page, id, responses[id - 1]);
@@ -1028,6 +1192,41 @@ test("failed videos fall back to images and transitions can continue", async ({
   await expect(
     page.getByRole("heading", { name: "MISSIONE COMPIUTA" }),
   ).toBeVisible();
+  const reveal = page.locator(".ds-reveal-video");
+  const releaseFrame = await holdShowreelFrame(page, "0201.webp");
+  try {
+    await page.getByRole("button", { name: "Scopri la statua" }).click();
+    await expect(page.getByText("Il browser non riesce a riprodurre il reveal.")).toBeVisible();
+    await expectRevealLocked(page);
+    await page.getByRole("button", { name: "Riprova", exact: true }).click();
+    const play = page.getByRole("button", { name: "Riproduci il reveal" });
+    await expect(play).toBeVisible();
+    expect(await reveal.evaluate((video: HTMLVideoElement) => video.currentTime)).toBe(0);
+    await page.evaluate(() => document.documentElement.setAttribute("data-test-reveal-play", ""));
+    await play.press("Enter");
+    await expect.poll(() => reveal.evaluate((video: HTMLVideoElement) =>
+      !video.paused && video.currentTime > 0,
+    )).toBe(true);
+    await page.keyboard.press("End");
+    await expectRevealLocked(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect.poll(() => reveal.evaluate((video: HTMLVideoElement) => video.ended), {
+      timeout: 20000,
+    }).toBe(true);
+    await expectRevealLocked(page);
+    await expect(reveal).toBeVisible();
+  } finally {
+    releaseFrame();
+  }
+  await expect(reveal).toHaveCount(0);
+  await expect(page.locator(".statue-scroll")).toBeVisible();
+  await expect(page.locator(".statue-stage canvas")).toHaveAttribute(
+    "data-test-drawn-frame",
+    "/assets/showreel/0201.webp",
+  );
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.getByText("Scorri per vedere la statua ↓")).toBeVisible();
+  await expect(page.locator("nav").getByRole("button", { name: "Ordina la statua" })).toBeEnabled();
 });
 test("a video that stalls after decoding still opens the mission on the static panorama", async ({
   page,
@@ -1144,15 +1343,13 @@ test("short desktop and zoom equivalent allow tutorial, in-world answers, checko
   ).toBe(true);
   await page.goto("/#statua");
   await expect(page.locator(".statue-loading")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "La veglia di Gotham" })).toBeInViewport();
-  await expect(page.getByText("Statua di Batman in bronzo, scala 1:1")).toBeInViewport();
-  await expect(page.getByText("180 × 130 × 135 cm circa (A × L × P), base inclusa")).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "L’eredità è tua" })).toBeInViewport();
   const main = page.locator("main");
-  const order = main.getByRole("button", { name: "Ordina la statua" });
+  const order = main.getByRole("button", { name: "Preordina il cavaliere" });
   await expect(order).toBeInViewport();
 
   await page.setViewportSize({ width: 320, height: 180 });
-  const title = main.getByRole("heading", { name: "La veglia di Gotham" });
+  const title = main.getByRole("heading", { name: "L’eredità è tua" });
   await expect.poll(() => title.evaluate((element) => {
     const nav = document.querySelector(".ds-navbar")!;
     return element.getBoundingClientRect().top >= nav.getBoundingClientRect().bottom;
@@ -1164,7 +1361,6 @@ test("short desktop and zoom equivalent allow tutorial, in-world answers, checko
   );
   await expect(order).toBeFocused();
   await expect(order).toBeInViewport({ ratio: 1 });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Dati personali" })).toBeFocused();
 });
@@ -1202,17 +1398,18 @@ test("axe checks official start, tutorial, checkout, confirmation and static sho
     name: "Batman accovacciato sul gargoyle",
   });
   await expect(poster).toBeVisible();
+  await expect(poster).toHaveAttribute("src", "/assets/showreel/1000.webp");
+  await expect(page.locator(".ds-reveal-video")).toHaveCount(0);
   await expect(page.locator(".statue-stage canvas")).toHaveCount(0);
   await expect(page.locator(".statue-stage").getByRole("listitem")).toHaveText([
-    /Bronzo a cera persa/,
-    /La posa sul gargoyle/,
-    /Patina bruna/,
+    /Presenza leggendaria/,
+    /Materiali d’élite/,
+    /Scultura di precisione/,
   ]);
-  await expect(page.getByRole("heading", { name: "La veglia di Gotham" })).toBeInViewport();
-  await expect(page.getByText("Statua di Batman in bronzo, scala 1:1")).toBeInViewport();
-  await expect(page.getByText("180 × 130 × 135 cm circa (A × L × P), base inclusa")).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "L’eredità è tua" })).toBeInViewport();
+  await expect(page.getByText(/Statua di Batman in bronzo|180 × 130 × 135/)).toHaveCount(0);
   await expect(
-    page.locator("main").getByRole("button", { name: "Ordina la statua" }),
+    page.locator("main").getByRole("button", { name: "Preordina il cavaliere" }),
   ).toBeEnabled();
   await check();
 });
@@ -1222,16 +1419,34 @@ test("unknown paths and the static error entry show the Figma 404", async ({
   for (const path of ["/pagina-inesistente", "/404.html"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCSS("z-index", "10");
     await expect(page).toHaveTitle("404 | La Veglia di Gotham");
     await expect(backdrop(page).locator("video")).toHaveAttribute(
       "src",
       BATCOMPUTER_VIDEO,
     );
-    await page.getByRole("link", { name: "Torna alla home" }).click();
+    await page.getByRole("link", { name: "Torna alla home", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "La Veglia di Gotham" }),
     ).toBeVisible();
   }
+});
+test("navbar logos return to the home from the experience and the 404", async ({ page }) => {
+  for (const [path, asset] of [
+    ["/#statua", "sideshow.svg"],
+    ["/#checkout", "batman.svg"],
+    ["/pagina-inesistente", "sideshow.svg"],
+  ]) {
+    await page.goto(path);
+    await page.locator(`nav img[src$="${asset}"]`).click();
+    await expect(page.getByRole("heading", { name: "La Veglia di Gotham" })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  }
+  await page.goto("/#checkout");
+  const home = page.getByRole("link", { name: "Sideshow e Batman, torna alla home" });
+  await home.focus();
+  await home.press("Enter");
+  await expect(page.getByRole("heading", { name: "La Veglia di Gotham" })).toBeVisible();
 });
 test("button activations play UI feedback and mute blocks click and answer sounds", async ({
   page,

@@ -10,6 +10,7 @@ export type Phase =
   | "transition2"
   | "batmobile"
   | "reveal"
+  | "statue-intro"
   | "showreel"
   | "checkout"
   | "thankyou";
@@ -35,6 +36,8 @@ export type Action =
   | { type: "next" }
   | { type: "fail" }
   | { type: "win"; time: number }
+  | { type: "start-statue-intro" }
+  | { type: "finish-statue-intro" }
   | { type: "navigate"; phase: "start" | "showreel" | "checkout" | "thankyou" }
   | { type: "purchase"; order: Order };
 export const initialExperience: Experience = {
@@ -88,6 +91,10 @@ export function experienceReducer(s: Experience, a: Action): Experience {
       return s.status === "active" && s.completed === 5
         ? { ...s, status: "succeeded", phase: "reveal", time: a.time }
         : s;
+    case "start-statue-intro":
+      return s.phase === "reveal" ? { ...s, phase: "statue-intro" } : s;
+    case "finish-statue-intro":
+      return s.phase === "statue-intro" ? { ...s, phase: "showreel" } : s;
     case "navigate":
       if (a.phase === "thankyou")
         return {

@@ -37,9 +37,9 @@
   height: auto;
   aspect-ratio: 900 / 467;
   display: block;
-  filter: drop-shadow(0px 2px 10px rgba(255, 215, 0, 0.6))
-    drop-shadow(0px 8px 40px rgba(255, 215, 0, 0.3))
-    drop-shadow(0px 16px 80px rgba(255, 215, 0, 0.15));
+  filter: drop-shadow(0 2px 5px rgb(255 215 0 / 0.6))
+    drop-shadow(0 8px 20px rgb(255 215 0 / 0.3))
+    drop-shadow(0 16px 40px rgb(255 215 0 / 0.15));
 }
 .ds-loading-text {
   padding: 20px;

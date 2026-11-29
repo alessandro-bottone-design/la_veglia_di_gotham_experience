@@ -1,14 +1,10 @@
 .ds-checkout {
   min-height: calc(100svh - var(--nav-height));
-  padding: 120px 24px 40px;
+  padding: 89px 24px 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 52px;
-}
-.ds-checkout:has(.ds-checkout-notice) {
   gap: 16px;
-  padding-top: 89px;
 }
 .ds-checkout-card {
   width: 743px;
@@ -20,9 +16,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-}
-.ds-checkout:has(.ds-checkout-shipping) {
-  padding-top: 89px;
 }
 .ds-checkout-payment {
   width: 342px;
@@ -42,9 +35,6 @@
   min-height: 61px;
   display: flex;
   align-items: center;
-}
-.ds-checkout-notice {
-  max-width: 743px;
 }
 .ds-checkout-grid,
 .ds-card-fields {
@@ -78,7 +68,7 @@
 }
 .ds-field input::placeholder {
   color: currentColor;
-  opacity: 1;
+  opacity: 0.3;
 }
 .ds-field input:focus,
 .ds-field input:not(:placeholder-shown) {
@@ -92,9 +82,6 @@
 .ds-field-error input:not(:placeholder-shown) {
   outline-color: var(--purple);
   color: var(--purple);
-}
-.ds-field-error > p {
-  --tone: var(--purple);
 }
 .ds-field input:disabled {
   opacity: 0.4;
@@ -158,23 +145,23 @@
   height: 25px;
   flex: none;
   background: var(--black);
-  outline: 2px solid var(--yellow);
+  border: 2px solid var(--yellow);
   border-radius: 999px;
   cursor: pointer;
 }
 .ds-radio-slot input:checked {
   background: var(--yellow);
 }
-.ds-radio-slot input:checked,
-.ds-radio-slot input:hover,
-.ds-radio-slot input:focus-visible {
-  filter: var(--glare);
+.ds-radio-slot input:is(:checked, :hover, :focus-visible):not(:disabled) {
+  box-shadow: var(--glare-box-yellow);
 }
 .ds-radio-slot input:focus-visible {
+  outline: 2px solid var(--yellow);
   outline-offset: 4px;
 }
 .ds-radio-slot input:disabled {
   opacity: 0.4;
+  cursor: default;
 }
 .ds-card-fields {
   gap: 30px 20px;

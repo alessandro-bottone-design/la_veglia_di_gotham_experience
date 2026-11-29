@@ -1,28 +1,35 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import FormInput from "../../components/ui/FormInput";
-import { Button, IconButton } from "../../components/ui/DesignSystem";
+import { Button, IconButton, RadioOption } from "../../components/ui/DesignSystem";
 import { formatEuro, STATUE_NAME, STATUE_PRICE } from "../../lib/statue";
 
+type Field = readonly [
+  name: string,
+  label: string,
+  placeholder: string,
+  type?: "email" | "password" | "tel",
+];
+
 const PERSONAL = [
-  ["phone", "Numero di telefono", "+39 000 000 000"],
+  ["phone", "Numero di telefono", "+39 000 000 000", "tel"],
   ["fullName", "Nome e cognome", "Bruce Wayne"],
-  ["email", "Email", "bruce.wayne@example.com"],
+  ["email", "Email", "bruce.wayne@example.com", "email"],
   ["birthDate", "Data di nascita", "19/02/1980"],
-  ["password", "Password", "••••••••"],
-] as const;
+  ["password", "Password", "••••••••", "password"],
+] as const satisfies readonly Field[];
 const SHIPPING_FIELDS = [
   ["region", "Regione", "Campania"],
   ["provincia", "Provincia", "NA"],
   ["city", "Città", "Napoli"],
   ["cap", "CAP", "80125"],
   ["address", "Indirizzo", "Villa Wayne, 1"],
-] as const;
+] as const satisfies readonly Field[];
 const CARD = [
   ["cardOwner", "Intestatario", "Bruce Wayne"],
   ["cardNumber", "Numero carta", "•••• •••• •••• 4242"],
   ["cardExpiry", "Data di scadenza", "••/••"],
-  ["cardCvv", "CVV", "•••"],
-] as const;
+  ["cardCvv", "CVV", "•••", "password"],
+] as const satisfies readonly Field[];
 const PAYMENT_METHODS = [
   ["paypal", "PayPal"],
   ["card", "Carta di credito o debito"],
@@ -45,7 +52,6 @@ const STEPS = [
   },
   { id: "395:14437", name: "order", title: "Riepilogo" },
 ] as const;
-type Field = readonly [name: string, label: string, value: string];
 type PaymentMethod = (typeof PAYMENT_METHODS)[number][0];
 
 export default function CheckoutScreen({
@@ -55,6 +61,7 @@ export default function CheckoutScreen({
 }) {
   const [step, setStep] = useState(0);
   const [method, setMethod] = useState<PaymentMethod>("paypal");
+  const [values, setValues] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -130,8 +137,19 @@ export default function CheckoutScreen({
     }, 4000);
   }
 
-  const field = ([name, label, value]: Field) => (
-    <FormInput key={name} name={name} label={label} value={value} readOnly />
+  const field = ([name, label, placeholder, type]: Field) => (
+    <FormInput
+      key={name}
+      name={name}
+      label={label}
+      type={type}
+      placeholder={placeholder}
+      value={values[name] ?? ""}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        setValues((previous) => ({ ...previous, [name]: value }));
+      }}
+    />
   );
 
   return (
@@ -143,9 +161,6 @@ export default function CheckoutScreen({
       <h1 id="checkout-title" className="ds-display">
         Ordine
       </h1>
-      <p id="checkout-navigation" className="ds-checkout-notice">
-        Usa le frecce per cambiare tappa o premi Spazio per avanzare.
-      </p>
       <form
         ref={form}
         noValidate
@@ -153,7 +168,6 @@ export default function CheckoutScreen({
         onSubmit={advance}
         className={"ds-panel ds-checkout-card ds-checkout-" + current.name}
         aria-labelledby="checkout-step-title"
-        aria-describedby="checkout-navigation"
         data-figma-node={current.id}
       >
         <h2
@@ -175,20 +189,13 @@ export default function CheckoutScreen({
             <legend className="sr-only">Metodo di pagamento</legend>
             {PAYMENT_METHODS.map(([value, label]) => (
               <div key={value} className="ds-payment-option">
-                <label className="ds-payment-label">
-                  <span className="ds-radio-slot">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={value}
-                      checked={method === value}
-                      onChange={() => setMethod(value)}
-                    />
-                  </span>
-                  <span className="ds-body-small-space ds-bold ds-glow-text">
-                    {label}
-                  </span>
-                </label>
+                <RadioOption
+                  label={label}
+                  name="paymentMethod"
+                  value={value}
+                  checked={method === value}
+                  onChange={() => setMethod(value)}
+                />
                 {value === "card" && method === "card" && (
                   <div className="ds-card-fields" data-figma-node="392:13958">
                     {CARD.map(field)}
