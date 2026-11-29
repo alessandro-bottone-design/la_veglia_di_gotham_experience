@@ -1,31 +1,31 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="173.433" height="146.288" viewBox="0 0 173.433 146.288" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="167" height="148" viewBox="0 0 167 148" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="cursor">
-<g id="Vector" filter="url(#filter0_ddd_0_6)">
-<path d="M109.371 66.2866C107.676 65.2666 106.263 64.3165 104.356 63.688C101.542 62.7594 98.5779 63.5415 96.9535 65.502C95.2938 63.1658 91.9937 62.1423 88.3012 63.0119C85.421 63.6903 83.0363 64.8299 80.5141 66.2488C81.0242 64.0749 81.3126 62.1228 80.4282 60.2174C79.3486 57.8947 75.9868 56.9339 72.1742 57.4301C73.3157 55.881 73.5727 54.1765 71.77 53.1017C69.7115 51.877 67.0054 51.6888 64 51.6077C69.7307 48.1092 77.9865 47.3111 85.1747 48.5437C83.334 49.44 81.944 50.5218 82.4714 51.808C83.0414 53.1864 84.9508 54.1356 87.0177 54.8309L90.0941 52.1373L89.9306 53.6042C89.8931 53.9277 91.2186 54.3728 91.6558 54.3682L93.6452 53.2527L92.0092 56.5749C93.7825 57.2824 96.3929 57.9655 98.6353 57.4102C100.72 56.8936 101.255 55.4594 101.294 53.9482C107.295 56.6366 109.864 61.2952 109.375 66.2877L109.371 66.2866Z" fill="#FFD700"/>
+<g id="Vector" filter="url(#filter0_ddd_0_18)">
+<path d="M102.997 58.0377C101.27 57.5659 99.7732 57.0691 98.1275 57.0775C95.6982 57.0886 94.148 58.9281 94.1761 61.5269C91.7187 59.6762 88.9075 59.7572 86.9164 61.94C85.3634 63.6427 84.4085 65.6525 83.5211 68C82.6196 65.5659 81.6956 63.4389 80.0078 61.7669C77.9492 59.7292 75.1324 59.8967 72.8464 61.7334C72.7285 59.7292 71.9253 57.8702 70.0942 57.3789C68.0048 56.8207 66.0726 57.5632 64 58.5206C65.8591 52.9016 70.9676 49.2114 76.5198 48C75.7924 49.5687 75.475 51.1738 76.5675 52.3266C77.7414 53.5604 79.5725 53.8842 81.3642 53.8897L81.895 50.0265L82.6252 51.6064C82.7853 51.9553 83.9339 51.9581 84.226 51.8018L84.9281 49.9539L85.7285 53.9707C87.3292 54.0907 89.4804 53.8953 90.674 52.5415C91.7833 51.2826 91.3227 49.6078 90.483 48.0251C96.0689 48.7369 100.47 52.6839 103 58.0377H102.997Z" fill="#FFD700"/>
 </g>
 </g>
 <defs>
-<filter id="filter0_ddd_0_6" x="0" y="0" width="173.433" height="146.288" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_ddd_0_18" x="0" y="0" width="167" height="148" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="2"/>
 <feGaussianBlur stdDeviation="4"/>
 <feComposite in2="hardAlpha" operator="out"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.843137 0 0 0 0 0 0 0 0 0.6 0"/>
-<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_6"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_18"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="8"/>
 <feGaussianBlur stdDeviation="16"/>
 <feComposite in2="hardAlpha" operator="out"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.843137 0 0 0 0 0 0 0 0 0.3 0"/>
-<feBlend mode="normal" in2="effect1_dropShadow_0_6" result="effect2_dropShadow_0_6"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_18" result="effect2_dropShadow_0_18"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dy="16"/>
 <feGaussianBlur stdDeviation="32"/>
 <feComposite in2="hardAlpha" operator="out"/>
 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.843137 0 0 0 0 0 0 0 0 0.15 0"/>
-<feBlend mode="normal" in2="effect2_dropShadow_0_6" result="effect3_dropShadow_0_6"/>
-<feBlend mode="normal" in="SourceGraphic" in2="effect3_dropShadow_0_6" result="shape"/>
+<feBlend mode="normal" in2="effect2_dropShadow_0_18" result="effect3_dropShadow_0_18"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect3_dropShadow_0_18" result="shape"/>
 </filter>
 </defs>
 </svg>

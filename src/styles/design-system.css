@@ -30,11 +30,13 @@
   font-size: 30px;
   line-height: 36px;
 }
-.ds-body-space {
+.ds-body-space,
+.ds-body {
   font-size: 20px;
   line-height: 28px;
 }
-.ds-body-small-space {
+.ds-body-small-space,
+.ds-body-small {
   font-size: 16px;
   line-height: 24px;
 }
@@ -49,13 +51,14 @@
   font-weight: 700;
   color: var(--white);
 }
-.ds-body {
-  font-size: 20px;
-  line-height: 28px;
+.ds-poppins {
+  font-family: Poppins, sans-serif;
+  text-transform: none;
+  text-box-trim: none;
 }
-.ds-body-small {
-  font-size: 16px;
-  line-height: 24px;
+.ds-regular {
+  font-weight: 400;
+  text-box-trim: none;
 }
 .ds-primary {
   --tone: var(--yellow);
@@ -145,15 +148,18 @@
   filter: var(--glare);
 }
 .ds-icon-button:hover:not(:disabled),
+.ds-icon-button:active:not(:disabled),
+.ds-icon-button.ds-pressed:not(:disabled),
 .ds-button:active:not(:disabled),
-.ds-button.ds-pressed {
+.ds-button.ds-pressed:not(:disabled) {
   background: var(--tone);
   color: var(--black);
   outline-color: var(--black);
 }
 .ds-button:active:not(:disabled),
-.ds-button.ds-pressed,
-.ds-icon-button:active:not(:disabled) {
+.ds-button.ds-pressed:not(:disabled),
+.ds-icon-button:active:not(:disabled),
+.ds-icon-button.ds-pressed:not(:disabled) {
   filter: var(--glare);
 }
 .ds-button:disabled,
@@ -201,4 +207,9 @@
 .ds-timer > span {
   white-space: nowrap;
   filter: var(--glare);
+}
+@supports (text-box-trim: trim-both) {
+  .ds-timer > span {
+    padding-block: 10px;
+  }
 }

@@ -6,6 +6,7 @@ let context: AudioContext | null = null;
 let master: GainNode | null = null;
 const sources = new Set<AudioScheduledSourceNode>();
 const clips = new Set<HTMLAudioElement>();
+const laughs = new Set<() => void>();
 let laughBuffer: AudioBuffer | null = null;
 function graph() {
   if (!context) {
@@ -139,6 +140,17 @@ export const BatcavernAudio = {
     let cancelled = false;
     let source: AudioBufferSourceNode | null = null;
     const nodes: AudioNode[] = [];
+    const stop = () => {
+      cancelled = true;
+      laughs.delete(stop);
+      try {
+        source?.stop();
+      } catch {
+        /* Already ended. */
+      }
+      for (const node of nodes) node.disconnect();
+    };
+    laughs.add(stop);
     void (async () => {
       try {
         const { ctx, gain } = graph();
@@ -222,6 +234,7 @@ export const BatcavernAudio = {
         sources.add(source);
         const current = source;
         source.onended = () => {
+          laughs.delete(stop);
           sources.delete(current);
           current.disconnect();
           for (const node of nodes) node.disconnect();
@@ -231,16 +244,13 @@ export const BatcavernAudio = {
         /* Optional audio must never block a scene. */
       }
     })();
-    return () => {
-      cancelled = true;
-      try {
-        source?.stop();
-      } catch {
-        /* Already ended. */
-      }
-    };
+    return stop;
+  },
+  stopLaughs() {
+    for (const stop of laughs) stop();
   },
   stop() {
+    this.stopLaughs();
     music?.pause();
     music?.removeAttribute("src");
     music?.load();

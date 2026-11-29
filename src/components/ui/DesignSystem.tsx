@@ -3,6 +3,7 @@ import {
   useRef,
   type ButtonHTMLAttributes,
   type CSSProperties,
+  type InputHTMLAttributes,
   type Ref,
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
@@ -151,30 +152,52 @@ export function Icon({ name }: { name: IconName }) {
 export function IconButton({
   icon,
   tone = "primary",
+  emphasis = false,
   className = "",
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: IconName;
   tone?: Tone;
+  emphasis?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button
       type="button"
       {...props}
-      className={"ds-icon-button ds-" + tone + " " + className}
+      className={[
+        "ds-icon-button",
+        "ds-" + tone,
+        emphasis ? "ds-pressed" : "",
+        className,
+      ].join(" ")}
     >
       <Icon name={icon} />
     </button>
   );
 }
+
+export function RadioOption({
+  label,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { label: string }) {
+  return (
+    <label className="ds-payment-label" data-figma-node="389:13895">
+      <span className="ds-radio-slot" data-figma-node="235:1590">
+        <input {...props} type="radio" />
+      </span>
+      <span className="ds-body-small-space ds-bold ds-glow-text">{label}</span>
+    </label>
+  );
+}
+
 export function Logos({ plain = false }: { plain?: boolean }) {
   return (
     <div
       className={"ds-logos" + (plain ? " ds-logos-plain" : " ds-glow-text")}
       aria-label="Sideshow × Batman"
       role="img"
-      data-figma-node={plain ? "264:1677" : "264:1678"}
+      data-figma-node="264:1678"
     >
       <img src="/assets/ds/sideshow.svg" alt="" />
       <img src="/assets/ds/brand-x.svg" alt="" />
@@ -211,7 +234,7 @@ export function Timer({
             : "239:3080"
       }
     >
-      <span className={small ? "ds-caption" : "ds-body-space"}>
+      <span className={small ? "ds-caption ds-bold" : "ds-body-space ds-bold"}>
         {label.toUpperCase()}
       </span>
       <span className={small ? "ds-heading-l" : "ds-display"} role="timer">
@@ -232,16 +255,34 @@ export function MobileNotice() {
         data-figma-node="402:2762"
         aria-labelledby="mobile-title"
       >
-        <h1 id="mobile-title" className="ds-heading">
+        <h1 id="mobile-title" className="ds-heading" data-figma-node="238:2961">
           Apri il sito da computer
         </h1>
-        <p className="ds-body-small">
+        <p className="ds-body-small" data-figma-node="238:2962">
           Usa un mouse per guardarti intorno nella Batcaverna.
         </p>
       </section>
     </main>
   );
 }
+const cursorVariants = {
+  primary: { asset: "cursor.svg", node: "49:499" },
+  secondary: { asset: "cursor-secondary.svg", node: "478:1202" },
+  tertiary: { asset: "cursor-tertiary.svg", node: "478:1204" },
+  quarter: { asset: "cursor-quarter.svg", node: "478:1206" },
+};
+
+export function CursorGraphic({
+  color = "primary",
+}: { color?: keyof typeof cursorVariants }) {
+  const { asset, node } = cursorVariants[color];
+  return (
+    <div className="ds-cursor-graphic" aria-hidden="true" data-figma-node={node}>
+      <img src={`/assets/ds/${asset}`} alt="" />
+    </div>
+  );
+}
+
 export function Cursor() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -264,14 +305,8 @@ export function Cursor() {
     };
   }, []);
   return (
-    <div
-      ref={ref}
-      className="ds-cursor"
-      hidden
-      aria-hidden="true"
-      data-figma-node="49:499"
-    >
-      <img src="/assets/ds/cursor.svg" alt="" />
+    <div ref={ref} className="ds-cursor" hidden aria-hidden="true">
+      <CursorGraphic />
     </div>
   );
 }

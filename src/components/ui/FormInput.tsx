@@ -2,9 +2,17 @@ import { useId, type InputHTMLAttributes } from "react";
 export default function FormInput({
   label,
   error,
+  success,
+  "aria-describedby": describedBy,
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  error?: string;
+  success?: string;
+}) {
   const id = useId();
+  const supportingText = error || success;
+  const supportingId = supportingText ? `${id}-supporting` : undefined;
   return (
     <div
       className={"ds-field" + (error ? " ds-field-error" : "")}
@@ -19,12 +27,18 @@ export default function FormInput({
           id={id}
           autoComplete="off"
           aria-invalid={!!error}
-          aria-describedby={error ? id + "-error" : undefined}
+          aria-describedby={
+            [describedBy, supportingId].filter(Boolean).join(" ") || undefined
+          }
         />
       </div>
-      {error && (
-        <p className="ds-caption" id={id + "-error"}>
-          {error}
+      {supportingText && (
+        <p
+          className={`ds-caption ds-bold ds-glow-text ${error ? "ds-secondary" : "ds-primary"}`}
+          id={supportingId}
+          data-figma-node={error ? "245:3946" : "245:3947"}
+        >
+          {supportingText}
         </p>
       )}
     </div>

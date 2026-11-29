@@ -23,6 +23,7 @@ type Props = {
   isPaused?: boolean;
   onTogglePause?: () => void;
   onOrder?: () => void;
+  onHome?: () => void;
   completedCount?: number;
   timeLeft?: number;
   progressTrack?: RefObject<HTMLSpanElement | null>;
@@ -35,6 +36,7 @@ export default function Navbar({
   isPaused = false,
   onTogglePause,
   onOrder,
+  onHome,
   completedCount = 0,
   timeLeft = MISSION_SECONDS,
   progressTrack,
@@ -66,7 +68,17 @@ export default function Navbar({
       data-figma-node="395:14599"
     >
       <div className="ds-navbar-left">
-        <Logos />
+        <a
+          href="/"
+          aria-label="Sideshow e Batman, torna alla home"
+          onClick={(event) => {
+            if (!onHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onHome();
+          }}
+        >
+          <Logos plain />
+        </a>
         {showHud && (
           <div className="ds-hud">
             <Timer seconds={timeLeft} small />
@@ -79,9 +91,9 @@ export default function Navbar({
               aria-valuenow={completedCount}
               data-figma-node="395:14486"
             >
-              <span className="ds-body-small-space">INDIZI RACCOLTI</span>
+              <span className="ds-body-small-space ds-bold">INDIZI RACCOLTI</span>
               <div>
-                <span className="ds-caption">{completedCount} / 5</span>
+                <span className="ds-caption ds-bold">{completedCount} / 5</span>
                 <span className="ds-progress-track" ref={progressTrack}>
                   <span
                     className="ds-progress-fill"

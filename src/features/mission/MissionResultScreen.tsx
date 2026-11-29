@@ -21,12 +21,12 @@ export default function MissionResultScreen({
           (won ? "ds-result-win" : "ds-secondary ds-result-loss")
         }
       >
-        <h1 id="result-title" className="ds-display">
+        <h1 id="result-title" className="ds-display" data-figma-node={won ? "236:2539" : "236:2538"}>
           MISSIONE
           <br />
           {won ? "COMPIUTA" : "FALLITA"}
         </h1>
-        <p className="ds-body">
+        <p className="ds-body" data-figma-node="236:2547">
           {won
             ? "Hai fermato il conto alla rovescia, Batman. Un applauso! E adesso, signore e signori, alziamo il sipario."
             : "Sipario, Batman! Il tempo è scaduto e della tua Batcaverna mi sa che resta solo il parcheggio."}

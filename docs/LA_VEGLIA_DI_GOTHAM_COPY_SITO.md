@@ -128,28 +128,30 @@ Testi del sito La Veglia di Gotham nella sequenza di navigazione. Le righe contr
 | Elemento | Testo |
 |---|---|
 | Accessibilità della schermata | Presentazione della statua di Batman |
+| Accessibilità del reveal | Reveal della statua di Batman |
+| Caricamento del reveal | Caricamento del reveal della statua… |
+| Sblocco dell’autoplay | Riproduci il reveal |
+| Errore del reveal | Il browser non riesce a riprodurre il reveal. |
 | Accessibilità della sequenza a scorrimento | Dettagli della statua di Batman |
 | Testo alternativo del fotogramma statico | Batman accovacciato sul gargoyle |
 | Istruzione di scorrimento | Scorri per vedere la statua ↓ |
-| Pannello 1 · titolo | Bronzo a cera persa |
-| Pannello 1 · descrizione | La fusione cava a cera persa riprende anche le pieghe più strette del mantello, dove si raccoglie sul petto. |
-| Pannello 2 · titolo | La posa sul gargoyle |
-| Pannello 2 · descrizione | Batman è accovacciato, con il busto proteso in avanti e una mano sulla testa del gargoyle. |
-| Pannello 3 · titolo | Patina bruna |
-| Pannello 3 · descrizione | I bordi del guanto riflettono più luce. Nelle rientranze il bronzo resta più scuro. |
-| Titolo finale | La veglia di Gotham |
-| Descrittore | Statua di Batman in bronzo, scala 1:1 |
-| Dimensioni | 180 × 130 × 135 cm circa (A × L × P), base inclusa |
-| Pulsante nella barra e nel pannello finale | Ordina la statua |
+| Pannello 1 · titolo | Presenza leggendaria |
+| Pannello 1 · descrizione | Non un arredamento, una presenza |
+| Pannello 2 · titolo | Materiali d’élite |
+| Pannello 2 · descrizione | Finitura da pezzo da museo, non da scaffale. |
+| Pannello 3 · titolo | Scultura di precisione |
+| Pannello 3 · descrizione | Ogni ombra di Gotham scolpita con precisione. |
+| Titolo finale | L’eredità è tua |
+| Pulsante nella barra | Ordina la statua |
+| Pulsante finale | Preordina il cavaliere |
 
-Titolo, descrittore e dimensioni compaiono anche nella versione a movimento ridotto. In quella versione, il lettore di schermo riceve anche i testi dei tre pannelli.
+Titolo e pulsante finale compaiono anche con movimento ridotto. In quella versione, il lettore di schermo riceve anche i testi dei tre pannelli.
 
 ## 6. Ordine
 
 | Elemento | Testo |
 |---|---|
 | Titolo della schermata | Ordine |
-| Istruzione | Usa le frecce per cambiare tappa o premi Spazio per avanzare. |
 | Accessibilità della freccia indietro | Tappa precedente |
 | Accessibilità della freccia avanti | Tappa successiva |
 
@@ -159,15 +161,15 @@ Titolo, descrittore e dimensioni compaiono anche nella versione a movimento rido
 |---|---|
 | Titolo della tappa | Dati personali |
 | Etichetta | Numero di telefono |
-| Valore | +39 000 000 000 |
+| Segnaposto | +39 000 000 000 |
 | Etichetta | Nome e cognome |
-| Valore | Bruce Wayne |
+| Segnaposto | Bruce Wayne |
 | Etichetta | Email |
-| Valore | bruce.wayne@example.com |
+| Segnaposto | bruce.wayne@example.com |
 | Etichetta | Data di nascita |
-| Valore | 19/02/1980 |
+| Segnaposto | 19/02/1980 |
 | Etichetta | Password |
-| Valore mascherato | •••••••• |
+| Segnaposto | •••••••• |
 
 ### Dati di spedizione
 
@@ -175,15 +177,15 @@ Titolo, descrittore e dimensioni compaiono anche nella versione a movimento rido
 |---|---|
 | Titolo della tappa | Dati di spedizione |
 | Etichetta | Regione |
-| Valore | Campania |
+| Segnaposto | Campania |
 | Etichetta | Provincia |
-| Valore | NA |
+| Segnaposto | NA |
 | Etichetta | Città |
-| Valore | Napoli |
+| Segnaposto | Napoli |
 | Etichetta | CAP |
-| Valore | 80125 |
+| Segnaposto | 80125 |
 | Etichetta | Indirizzo |
-| Valore | Villa Wayne, 1 |
+| Segnaposto | Villa Wayne, 1 |
 
 ### Metodo di pagamento
 
@@ -193,13 +195,13 @@ Titolo, descrittore e dimensioni compaiono anche nella versione a movimento rido
 | Opzione preselezionata | PayPal |
 | Opzione alternativa | Carta di credito o debito |
 | Etichetta carta | Intestatario |
-| Valore | Bruce Wayne |
+| Segnaposto | Bruce Wayne |
 | Etichetta carta | Numero carta |
-| Valore mascherato | •••• •••• •••• 4242 |
+| Segnaposto | •••• •••• •••• 4242 |
 | Etichetta carta | Data di scadenza |
-| Valore mascherato | ••/•• |
+| Segnaposto | ••/•• |
 | Etichetta carta | CVV |
-| Valore mascherato | ••• |
+| Segnaposto | ••• |
 
 ### Riepilogo e conferma
 

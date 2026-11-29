@@ -97,14 +97,50 @@
   },
   {
     "file": "public/assets/ds/cursor.svg",
-    "bytes": 2581,
-    "sha256": "2ab4fd891a2c1d3761586a05bbd52a1332c7cd8af05c45b9c6044b30c1dc7fd8",
+    "bytes": 2546,
+    "sha256": "38ab975ce34d5a65185999229cf7f0d17669fcc3f0a9c84b9e64ca6d84ade911",
     "native": {
-      "width": "173.433",
-      "height": "146.288",
-      "viewBox": "0 0 173.433 146.288"
+      "width": "167",
+      "height": "148",
+      "viewBox": "0 0 167 148"
     },
     "figmaNode": "49:499",
+    "verifiedAgainstExport": true
+  },
+  {
+    "file": "public/assets/ds/cursor-secondary.svg",
+    "bytes": 2546,
+    "sha256": "5507eca2b2c52045b3258b5058bb2b26e1a92dc373807a973bc445bea2f01620",
+    "native": {
+      "width": "167",
+      "height": "148",
+      "viewBox": "0 0 167 148"
+    },
+    "figmaNode": "478:1202",
+    "verifiedAgainstExport": true
+  },
+  {
+    "file": "public/assets/ds/cursor-tertiary.svg",
+    "bytes": 2546,
+    "sha256": "91bde232cb33f771682fcb3d7b081ccde826f2970162c207e71452b8a2bbbd62",
+    "native": {
+      "width": "167",
+      "height": "148",
+      "viewBox": "0 0 167 148"
+    },
+    "figmaNode": "478:1204",
+    "verifiedAgainstExport": true
+  },
+  {
+    "file": "public/assets/ds/cursor-quarter.svg",
+    "bytes": 2556,
+    "sha256": "fa1d6076d0ab018ea2cd32132ca2583ed97d81e02d4c8947b4adea9b51cc1feb",
+    "native": {
+      "width": "167",
+      "height": "148",
+      "viewBox": "0 0 167 148"
+    },
+    "figmaNode": "478:1206",
     "verifiedAgainstExport": true
   },
   {

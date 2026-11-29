@@ -36,8 +36,8 @@ Verifica questi scenari sull’URL della candidata.
 - Una pagina sconosciuta restituisce HTTP `404` e mostra **Torna alla home**.
 - I JPG e i video delle tre aree, i due filmati di passaggio e alcuni WebP dello showreel si caricano. Il Batcomputer mantiene la prospettiva sferica e la navbar rimane trasparente. In missione verifica il timer, gli indizi, i passaggi e l’esito.
 - `/#statua` mostra la sequenza a schermo intero. Le card seguono lo scroll e **Ordina la statua** apre `/#checkout`.
-- Il checkout mostra i dati demo in sola lettura, PayPal preselezionato, l’alternativa carta con i dettagli mascherati e **12.900 €** con trasporto incluso. **Conferma l’ordine** apre `/#conferma`. Lo stesso indirizzo in una sessione nuova riconduce allo showreel.
-- Su touch appare l’avviso con fondale statico. Con movimento ridotto i passaggi video avanzano direttamente e lo showreel mostra il fotogramma finale.
+- Il checkout mostra i dati demo come segnaposto di campi facoltativi, PayPal preselezionato, l’alternativa carta e **12.900 €** con trasporto incluso. **Conferma l’ordine** apre `/#conferma` anche con i campi vuoti. Lo stesso indirizzo in una sessione nuova riconduce allo showreel.
+- Su touch appare l’avviso con fondale statico. Con movimento ridotto i passaggi tra le aree avanzano direttamente. Dopo la vittoria **Scopri la statua** riproduce il reveal, poi compare il fotogramma finale dello showreel.
 
 Dopo le verifiche promuovi lo stesso ID con `vercel promote <URL-o-ID-della-candidata>`. Controlla che il dominio punti al deployment promosso e ripeti sul sito pubblico apertura della home, risposta 404, caricamento dei media e conferma demo. Conserva nel resoconto il link alla PR, lo SHA, gli ID dei deployment e gli esiti. [Dominio pubblico](https://lavegliadigothamexperience.vercel.app/) · [Promozione di un deployment](https://vercel.com/docs/cli/promote)
 

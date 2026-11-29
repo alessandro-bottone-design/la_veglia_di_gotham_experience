@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import JokerCardBackArt from "../../components/ui/JokerCardBackArt";
 import { BatcavernAudio } from "../../lib/audioManager";
 interface Props {
   id: number;
@@ -142,17 +143,7 @@ export default function JokerCard({
           inert={!active}
           data-figma-node="241:3394"
         >
-          <div className="ds-card-back-art" aria-hidden="true">
-            <span className="ds-card-art-top">
-              <img src="/assets/ds/card-back.png" alt="" />
-            </span>
-            <span className="ds-card-art-middle">
-              <img src="/assets/ds/card-back.png" alt="" />
-            </span>
-            <span className="ds-card-art-bottom">
-              <img src="/assets/ds/card-back.png" alt="" />
-            </span>
-          </div>
+          <JokerCardBackArt />
           <div className="ds-card-content">
             {chosen && (
               <p
@@ -161,41 +152,44 @@ export default function JokerCard({
                   (correct ? "ds-answer-success" : "ds-answer-error")
                 }
                 role="status"
+                data-figma-node={correct ? "14:107" : "14:106"}
               >
                 {correct ? "RISPOSTA CORRETTA" : "RISPOSTA ERRATA"}
               </p>
             )}
-            <p className="ds-question" id={"riddle-" + id}>
+            <p className="ds-question" id={"riddle-" + id} data-figma-node="64:1000">
               {riddle}
             </p>
-            {options.map((option) => (
-              <button
-                key={option}
-                className="ds-answer"
-                data-ui-sound="custom"
-                disabled={disabled || (correct && chosen !== option)}
-                data-state={
-                  chosen === option
-                    ? correct
-                      ? "success"
-                      : "error"
-                    : correct
-                      ? "disabled"
-                      : "active"
-                }
-                onClick={() => {
-                  if (correct) return;
-                  setChosen(option);
-                  BatcavernAudio.beep(
-                    option === correctAnswer ? 880 : 150,
-                    option === correctAnswer ? "sine" : "sawtooth",
-                  );
-                  if (option === correctAnswer) onCorrect?.();
-                }}
-              >
-                {option}
-              </button>
-            ))}
+            <div className="ds-card-answers" data-figma-node="241:3391">
+              {options.map((option) => (
+                <button
+                  key={option}
+                  className="ds-answer"
+                  data-ui-sound="custom"
+                  disabled={disabled || (correct && chosen !== option)}
+                  data-state={
+                    chosen === option
+                      ? correct
+                        ? "success"
+                        : "error"
+                      : correct
+                        ? "disabled"
+                        : "active"
+                  }
+                  onClick={() => {
+                    if (correct) return;
+                    setChosen(option);
+                    BatcavernAudio.beep(
+                      option === correctAnswer ? 880 : 150,
+                      option === correctAnswer ? "sine" : "sawtooth",
+                    );
+                    if (option === correctAnswer) onCorrect?.();
+                  }}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

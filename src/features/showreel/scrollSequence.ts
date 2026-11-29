@@ -1,16 +1,9 @@
-export const SHOWREEL_POSTER = 800;
+const FIRST_FRAME = 201;
+export const SHOWREEL_POSTER = 1000;
 
 const CONCURRENCY = 6;
 const CACHE_LIMIT = 48;
 const PREFETCH_RADIUS = 21;
-
-// Cut from the gauntlet to the pullback before the camera loses the subject.
-const CHAPTERS = [
-  { start: 0, first: 1, last: 274 },
-  { start: 0.31, first: 275, last: 541 },
-  { start: 0.62, first: 542, last: 650 },
-  { start: 0.91, first: 735, last: SHOWREEL_POSTER },
-] as const;
 
 export function frameSource(index: number, retry = 0) {
   const path = `/assets/showreel/${String(index).padStart(4, "0")}.webp`;
@@ -22,6 +15,7 @@ export function mountScrollSequence({
   track,
   stage,
   retry,
+  requireFirstFrame,
   onProgress,
   onReady,
   onUnavailable,
@@ -30,6 +24,7 @@ export function mountScrollSequence({
   track: HTMLDivElement;
   stage: HTMLElement;
   retry: number;
+  requireFirstFrame: boolean;
   onProgress: (progress: number) => void;
   onReady: () => void;
   onUnavailable: () => void;
@@ -41,8 +36,7 @@ export function mountScrollSequence({
   }
   const ctx: CanvasRenderingContext2D = context;
   let alive = true,
-    target = 1,
-    targetChapter = 0,
+    target = FIRST_FRAME,
     paintedFrame = 0,
     raf = 0;
   const images = new Map<number, HTMLImageElement>();
@@ -51,14 +45,17 @@ export function mountScrollSequence({
   let queue: number[] = [];
   function draw(force = false) {
     if (!alive) return false;
-    const { first, last } = CHAPTERS[targetChapter];
+    if (!paintedFrame && target === FIRST_FRAME && pending.has(FIRST_FRAME))
+      return false;
     let closest = 0;
     for (const index of images.keys()) {
-      if (index < first || index > last) continue;
       if (!closest || Math.abs(index - target) < Math.abs(closest - target))
         closest = index;
     }
-    const frame = closest || paintedFrame;
+    const frame =
+      !paintedFrame && requireFirstFrame
+        ? FIRST_FRAME
+        : closest || paintedFrame;
     const image = images.get(frame);
     if (!image) return false;
     if (!canvas.width || !canvas.height) return true;
@@ -114,14 +111,13 @@ export function mountScrollSequence({
   }
   function request() {
     queue = [];
-    const { first, last } = CHAPTERS[targetChapter];
     for (let distance = 0; distance <= PREFETCH_RADIUS; distance++)
       for (const index of distance === 0
         ? [target]
         : [target + distance, target - distance])
         if (
-          index >= first &&
-          index <= last &&
+          index >= FIRST_FRAME &&
+          index <= SHOWREEL_POSTER &&
           !images.has(index) &&
           !pending.has(index) &&
           !errors.has(index)
@@ -139,12 +135,7 @@ export function mountScrollSequence({
         Math.min(1, -track.getBoundingClientRect().top / Math.max(1, distance)),
       );
       onProgress(p);
-      const nextChapter = CHAPTERS.findIndex(({ start }) => p < start);
-      targetChapter = (nextChapter === -1 ? CHAPTERS.length : nextChapter) - 1;
-      const { start, first, last } = CHAPTERS[targetChapter];
-      const end = CHAPTERS[targetChapter + 1]?.start ?? 1;
-      target =
-        first + Math.round(((p - start) / (end - start)) * (last - first));
+      target = FIRST_FRAME + Math.round(p * (SHOWREEL_POSTER - FIRST_FRAME));
       request();
     });
   }

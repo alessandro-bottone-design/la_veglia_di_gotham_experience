@@ -8,12 +8,12 @@ export default function StartScreen({ onStart }: { onStart: () => void }) {
     >
       <img
         className="ds-start-cover"
-        src="/assets/textures/img_copertina_presentazione.jpg"
+        src="/assets/textures/key-visual-viola.jpg"
         alt=""
         fetchPriority="high"
       />
       <div className="ds-start-stack" data-figma-node="402:2773">
-        <div className="ds-start-title">
+        <div className="ds-start-title" data-figma-node="239:3258">
           <h1 id="start-title" className="ds-display ds-glow-text">
             La Veglia
             <br />

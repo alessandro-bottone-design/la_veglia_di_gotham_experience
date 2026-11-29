@@ -20,7 +20,7 @@ Nelle schermate in cui l'interfaccia utente (UI) è posizionata al di sopra dell
 10. **Thank You Page** / Conferma ordine (`ThankYouScreen`)
 11. **Errore 404** / Frequenza smarrita (`NotFoundScreen`)
 
-La schermata iniziale usa la copertina fotografica `img_copertina_presentazione.jpg`.
+La schermata iniziale usa il key visual statico `public/assets/textures/key-visual-viola.jpg`.
 
 ### Regola vincolante:
 > **L'ambiente 3D deve essere sempre "chiuso" con panorama a 360 gradi (proiezione sferica prospettica 3D), MAI "aperto" come video o immagine equirettangolare 2D piana.**

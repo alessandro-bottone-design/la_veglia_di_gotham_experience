@@ -55,13 +55,13 @@ export default function TutorialScreen({
           <h1 id="tutorial-title" className="ds-heading-l ds-glow-text">
             ALLARME ALLA BATCAVERNA
           </h1>
-          <p className="ds-body">
+          <p className="ds-body-small">
             Il Joker ha attivato una bomba nella Batcaverna.
           </p>
         </header>
         <div className="ds-tutorial-copy" aria-live="polite" aria-atomic="true">
           <h2 className="ds-body-space ds-bold ds-glow-text">{title}</h2>
-          <p className="ds-body">{description}</p>
+          <p className="ds-body-small">{description}</p>
         </div>
         <div className="ds-tutorial-actions">
           {step > 0 && (

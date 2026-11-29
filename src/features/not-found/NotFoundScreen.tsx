@@ -6,7 +6,7 @@ export default function NotFoundScreen() {
     <div className="experience-shell" data-phase="not-found">
       <BatcaveBackdrop />
       <Navbar phase="not-found" />
-      <main className="ds-centered">
+      <main className="ds-centered" id="experience-content">
         <section
           className="ds-panel ds-secondary ds-not-found"
           data-figma-node="401:976"

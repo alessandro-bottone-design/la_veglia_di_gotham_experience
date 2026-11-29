@@ -61,6 +61,15 @@ test("five clues across three scenes are required to win", () => {
   assert.equal(win.phase, "reveal");
   assert.equal(win.time, 42);
   assert.equal("speedrun" in win, false);
+  assert.equal(reduce(s, { type: "start-statue-intro" }), s);
+  assert.equal(reduce(win, { type: "finish-statue-intro" }), win);
+  const intro = reduce(win, { type: "start-statue-intro" });
+  assert.equal(intro.phase, "statue-intro");
+  assert.equal(reduce(intro, { type: "start-statue-intro" }), intro);
+  assert.equal(
+    reduce(intro, { type: "finish-statue-intro" }).phase,
+    "showreel",
+  );
 });
 test("failure cannot progress and reset starts a clean run", () => {
   let s = reduce(mission(), { type: "fail" });

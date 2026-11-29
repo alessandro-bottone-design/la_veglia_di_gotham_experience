@@ -28,7 +28,7 @@ export default function PauseOverlay() {
       aria-labelledby="pause-title"
       data-figma-node="402:2857"
     >
-      <h1 id="pause-title" className="ds-display ds-purple">
+      <h1 id="pause-title" className="ds-display ds-purple ds-pause-title" data-figma-node="239:3266">
         MISSIONE IN PAUSA
       </h1>
     </section>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/DesignSystem";
+import JokerCardBackArt from "../../components/ui/JokerCardBackArt";
 import { BatcavernAudio } from "../../lib/audioManager";
 
 const CARD_PROMPT = "Gira la carta";
@@ -76,9 +77,7 @@ export default function StorytellingScreen({
             aria-hidden={!flipped}
             inert={!flipped || undefined}
           >
-            <div className="ds-story-card-back-art" aria-hidden="true">
-              <img src="/assets/ds/card-back.png" alt="" draggable={false} />
-            </div>
+            <JokerCardBackArt className="ds-story-card-back-art" />
             <div className="ds-story-card-content" data-figma-node="353:3223">
               {flipped && <h1 className="sr-only">Messaggio del Joker</h1>}
               <div className="ds-story-card-body" data-figma-node="353:3206">
