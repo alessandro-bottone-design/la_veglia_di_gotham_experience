@@ -1,6 +1,6 @@
 # Audit del Design System
 
-Verifica del 25 novembre 2026 su [design_system](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=0-1) e [montaggio_schermate](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=401-975). Il confronto delle schermate usa [il copy ufficiale](../LA_VEGLIA_DI_GOTHAM_COPY_SITO.md) e i flussi del prototipo React.
+Resoconto storico della verifica del 25 novembre 2026. Le misure, i riferimenti e gli esiti dei test qui riportati si riferiscono a quella revisione. La verifica ha confrontato le schermate di [design_system](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=0-1) e [montaggio_schermate](https://www.figma.com/design/HNqMZbAGUnygNJu9kVJzOc/la_veglia_di_gotham_experience_design_system?node-id=401-975). Per il comportamento del sito corrente consulta la [guida all’esperienza](ESPERIENZA.md). Per le stringhe correnti consulta il [copy ufficiale](LA_VEGLIA_DI_GOTHAM_COPY_SITO.md).
 
 ## Inventario verificato
 

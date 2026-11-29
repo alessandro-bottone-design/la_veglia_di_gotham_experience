@@ -2,36 +2,40 @@
 
 [Indice del progetto](../README.md) · [Sviluppo e manutenzione](SVILUPPO.md)
 
-Il repository GitHub conserva il codice e i risultati della CI. Il dominio pubblico su Vercel punta al deployment promosso. La configurazione disattiva i deploy Git automatici da `main`. Il merge precede quindi il rilascio sul dominio pubblico. [Repository](https://github.com/alessandro-bottone-design/la_veglia_di_gotham_experience) · [Dashboard Vercel](https://vercel.com/abd-esign1/la_veglia_di_gotham_experience) · [Configurazione Git di Vercel](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled)
+Il rilascio parte dal commit integrato su GitHub e termina con la promozione sul dominio esistente. La configurazione disattiva i deploy Git automatici da `main`. [Repository](https://github.com/alessandro-bottone-design/la_veglia_di_gotham_experience) · [Dashboard Vercel](https://vercel.com/abd-esign1/la_veglia_di_gotham_experience) · [Configurazione del progetto](../vercel.json)
 
 ## 1. Pull request e merge su GitHub
 
-1. Crea un branch da `main`, committa le modifiche del progetto e apri una PR verso `main`. Escludi credenziali, configurazione locale, build e report generati.
+1. Crea un branch da `main` e apri una PR. Includi codice, test, documentazione e asset web necessari. Tieni nel progetto locale i master di produzione, le credenziali e i file generati.
 2. Esegui `npm run check`, `npm run build:ds-fixture` e `npm run test:e2e`. Attendi il completamento dei tre job Chromium, Firefox e WebKit sulla PR. [Workflow Quality and browser regression](../.github/workflows/quality.yml)
-3. Completa la revisione e il merge. Annota lo SHA di `main` risultante dal merge e attendi i controlli sul commit integrato.
+3. Integra la PR dopo la revisione e i controlli verdi. Registra lo SHA completo risultante dal merge e attendi la CI su quel commit.
 
 ## 2. Build candidata su Vercel
 
-Usa un checkout pulito dello SHA integrato su GitHub. Verifica `git rev-parse HEAD`, `git status --short` e il collegamento della Vercel CLI al progetto `la_veglia_di_gotham_experience` del team `abd-esign1`. Registra l’ID servito dal dominio prima del rilascio per un eventuale ripristino. Vercel installa con `npm ci`, esegue `npm run build` e serve `dist/`. [Configurazione Vercel](../vercel.json)
+Apri un checkout pulito dello SHA integrato. Conferma che `git rev-parse HEAD` restituisca lo SHA del merge e che `git status --short` sia vuoto. In Vercel individua il deployment a cui è assegnato il dominio pubblico e annota il relativo ID per il ripristino.
+
+Collega la copia al progetto Vercel esistente del team `abd-esign1`. La build installa con `npm ci`, esegue `npm run build` e serve `dist/`. [Collegamento Vercel CLI](https://vercel.com/docs/cli/link#project) · [Configurazione di build](../vercel.json)
 
 ```sh
-vercel deploy --prod --skip-domain
+vercel link --yes --project la_veglia_di_gotham_experience --scope abd-esign1
+vercel deploy --prod --skip-domain --meta "releaseCommit=$(git rev-parse HEAD)"
 ```
 
-Il comando prepara un deployment di produzione con URL proprio. Il dominio pubblico resta sul deployment precedente fino alla promozione. Verifica in dashboard che la candidata sia `Ready` e registra il suo URL o ID insieme allo SHA verificato prima dell’upload. [Riferimento Vercel CLI per il deploy](https://vercel.com/docs/cli/deploy#skip-domain)
+La candidata usa l’ambiente Production e ha un URL proprio. Il dominio pubblico resta sul deployment precedente fino alla promozione. Attendi lo stato `Ready` e registra l’ID o l’URL della candidata. Confronta il commit del deployment con lo SHA del merge. Se il deployment da CLI non mostra un commit Git, verifica il metadato `releaseCommit`. [Deploy Vercel e metadati](https://vercel.com/docs/cli/deploy#meta) · [Ispezione del deployment](https://vercel.com/docs/cli/inspect)
 
 ## 3. Verifiche e promozione
 
-Sull’URL della candidata verifica questi scenari.
+Verifica questi scenari sull’URL della candidata.
 
-- La home risponde `200` e **Entra nella Batcaverna** avvia il percorso verso il tutorial. Una pagina sconosciuta risponde `404` e mostra **Torna alla home**.
-- Un video panoramico, un video di transizione e alcuni fotogrammi WebP sono serviti correttamente. Su desktop il Batcomputer conserva la prospettiva e la navbar rimane trasparente.
-- `/#statua` mostra lo showreel a schermo intero. Le card si dissolvono durante lo scroll e il pulsante **Ordina la statua** nel finale apre `/#checkout`.
-- Il checkout mostra i dati di Bruce Wayne in sola lettura, PayPal preselezionato e **12.900 €** con trasporto incluso. La carta alternativa mostra i dettagli mascherati. **Conferma l’ordine** arriva a `/#conferma`. L’indirizzo di conferma aperto in una sessione nuova riconduce allo showreel.
-- La compatibilità touch e la preferenza di movimento ridotto mostrano le alternative previste.
+- La home restituisce HTTP `200`. **Entra nella Batcaverna** porta alla carta del Joker. Da lì raggiungi il tutorial e avvia la missione.
+- Una pagina sconosciuta restituisce HTTP `404` e mostra **Torna alla home**.
+- I JPG e i video delle tre aree, i due filmati di passaggio e alcuni WebP dello showreel si caricano. Il Batcomputer mantiene la prospettiva sferica e la navbar rimane trasparente. In missione verifica il timer, gli indizi, i passaggi e l’esito.
+- `/#statua` mostra la sequenza a schermo intero. Le card seguono lo scroll e **Ordina la statua** apre `/#checkout`.
+- Il checkout mostra i dati demo in sola lettura, PayPal preselezionato, l’alternativa carta con i dettagli mascherati e **12.900 €** con trasporto incluso. **Conferma l’ordine** apre `/#conferma`. Lo stesso indirizzo in una sessione nuova riconduce allo showreel.
+- Su touch appare l’avviso con fondale statico. Con movimento ridotto i passaggi video avanzano direttamente e lo showreel mostra il fotogramma finale.
 
-Dopo le verifiche, promuovi quella stessa candidata con `vercel promote <URL-o-ID-della-candidata>`. Ripeti i controlli essenziali sul [dominio pubblico](https://lavegliadigothamexperience.vercel.app/) e verifica in dashboard che il dominio punti all’ID promosso. Conserva link alla PR, SHA, ID Vercel ed esito delle verifiche nel resoconto di rilascio. [Riferimento Vercel CLI per la promozione](https://vercel.com/docs/cli/promote)
+Dopo le verifiche promuovi lo stesso ID con `vercel promote <URL-o-ID-della-candidata>`. Controlla che il dominio punti al deployment promosso e ripeti sul sito pubblico apertura della home, risposta 404, caricamento dei media e conferma demo. Conserva nel resoconto il link alla PR, lo SHA, gli ID dei deployment e gli esiti. [Dominio pubblico](https://lavegliadigothamexperience.vercel.app/) · [Promozione di un deployment](https://vercel.com/docs/cli/promote)
 
 ## Ripristino
 
-Se la regressione emerge dopo la promozione, identifica in dashboard il deployment di produzione precedente noto come funzionante e usa `vercel rollback <URL-o-ID-del-deployment-precedente>`. Ricontrolla il dominio dopo il ripristino. Il rollback Vercel sposta il dominio. Per correggere il codice apri una PR separata su GitHub. [Riferimento Vercel CLI per il rollback](https://vercel.com/docs/cli/rollback)
+In caso di regressione bloccante dopo la promozione, usa `vercel rollback <URL-o-ID-del-deployment-precedente>` con l’ID registrato prima del rilascio. Verifica nuovamente l’assegnazione del dominio e ripeti i controlli essenziali. Correggi il codice in una PR successiva. [Rollback Vercel](https://vercel.com/docs/cli/rollback)

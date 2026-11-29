@@ -2,6 +2,8 @@
 
 Testi del sito La Veglia di Gotham nella sequenza di navigazione. Le righe contrassegnate come «Accessibilità» descrivono icone, immagini e annunci del lettore di schermo. I valori tra parentesi graffe cambiano durante l’esperienza.
 
+[Guida all’esperienza](ESPERIENZA.md) · [Mappa del copy nel codice](TESTI_SITO.md)
+
 ## 1. Home e navigazione
 
 | Elemento | Testo |
@@ -118,6 +120,7 @@ Testi del sito La Veglia di Gotham nella sequenza di navigazione. Le righe contr
 | Titolo della sconfitta | MISSIONE FALLITA |
 | Sconfitta · battuta | Sipario, Batman! |
 | Sconfitta · battuta | Il tempo è scaduto e della tua Batcaverna mi sa che resta solo il parcheggio. |
+| Sconfitta · tempo residuo | 00.00, con etichetta TEMPO ALLA DETONAZIONE |
 | Sconfitta · pulsante | Riprova la missione |
 
 ## 5. Presentazione della statua
